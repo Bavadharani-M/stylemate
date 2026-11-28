@@ -1,0 +1,3493 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>StyleMate — Luxury Fashion E-Commerce &amp; Realistic AI Virtual Dress-Up</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <style>
+    /* =====================================================================
+       1. DESIGN TOKENS & BASE RESET
+       ===================================================================== */
+    :root {
+      --ivory: #FAF8F5;
+      --cream: #F2ECE4;
+      --obsidian: #111111;
+      --charcoal: #1E1D1B;
+      --champagne: #C5A059;
+      --champagne-light: #E6CFA3;
+      --champagne-dark: #967230;
+      --muted: #6E6962;
+      --border: rgba(17, 17, 17, 0.11);
+      --serif: 'Cormorant Garamond', Georgia, serif;
+      --sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: var(--sans);
+      background-color: var(--ivory);
+      color: var(--obsidian);
+      overflow-x: hidden;
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    h1, h2, h3, h4, .font-serif { font-family: var(--serif); }
+    button, input, select { font-family: inherit; }
+    button { cursor: pointer; border: none; background: none; }
+    img { display: block; max-width: 100%; }
+    .hidden { display: none !important; }
+
+    /* =====================================================================
+       2. KEYFRAME ANIMATIONS
+       ===================================================================== */
+    @keyframes floatOrb {
+      0%, 100% { transform: translate(0, 0) scale(1); }
+      33% { transform: translate(26px, -20px) scale(1.05); }
+      66% { transform: translate(-18px, 16px) scale(0.96); }
+    }
+
+    @keyframes fadeSlideUp {
+      from { opacity: 0; transform: translateY(22px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes shimmerSweep {
+      0% { transform: translateX(-120%) skewX(-20deg); }
+      100% { transform: translateX(220%) skewX(-20deg); }
+    }
+
+    @keyframes toyBounce {
+      0%, 100% { transform: translateY(0) rotate(0deg); }
+      50% { transform: translateY(-12px) rotate(1.5deg); }
+    }
+
+    @keyframes toyJumpSpin {
+      0% { transform: translateY(0) scale(1) rotate(0deg); }
+      35% { transform: translateY(-34px) scale(1.08) rotate(-8deg); }
+      70% { transform: translateY(-14px) scale(1.04) rotate(8deg); }
+      100% { transform: translateY(0) scale(1) rotate(0deg); }
+    }
+
+    @keyframes toyWaveLeft {
+      0%, 100% { transform: rotate(14deg); }
+      50% { transform: rotate(48deg); }
+    }
+
+    @keyframes toyWaveRight {
+      0%, 100% { transform: rotate(-14deg); }
+      50% { transform: rotate(-48deg); }
+    }
+
+    @keyframes toyBlink {
+      0%, 92%, 100% { transform: scaleY(1); }
+      95% { transform: scaleY(0.1); }
+    }
+
+    @keyframes scanLaser {
+      0% { top: 6%; opacity: 0.35; }
+      50% { top: 92%; opacity: 1; }
+      100% { top: 6%; opacity: 0.35; }
+    }
+
+    @keyframes confettiDrop {
+      0% { transform: translateY(-20px) rotate(0deg); opacity: 1; }
+      100% { transform: translateY(420px) rotate(540deg); opacity: 0; }
+    }
+
+    .btn-shimmer { position: relative; overflow: hidden; }
+    .btn-shimmer::after {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; width: 45%; height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.34), transparent);
+      transform: translateX(-120%) skewX(-20deg);
+    }
+    .btn-shimmer:hover::after { animation: shimmerSweep 0.8s ease forwards; }
+
+    /* =====================================================================
+       3. CURTAIN TRANSITION & TOASTS
+       ===================================================================== */
+    #curtain-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      pointer-events: none;
+      display: flex;
+    }
+    .curtain-panel {
+      width: 50%;
+      height: 100%;
+      background: var(--obsidian);
+      transition: transform 0.7s cubic-bezier(0.77, 0, 0.175, 1);
+      display: flex;
+      align-items: center;
+    }
+    .curtain-left {
+      transform: translateX(-100%);
+      justify-content: flex-end;
+      border-right: 1px solid rgba(197, 160, 89, 0.35);
+    }
+    .curtain-right {
+      transform: translateX(100%);
+      justify-content: flex-start;
+    }
+    #curtain-overlay.active .curtain-left,
+    #curtain-overlay.active .curtain-right {
+      transform: translateX(0);
+    }
+    .curtain-brand {
+      color: var(--champagne);
+      font-family: var(--serif);
+      font-size: 2.2rem;
+      letter-spacing: 0.25em;
+      padding: 0 12px;
+    }
+
+    #toast-container {
+      position: fixed;
+      top: 20px;
+      right: 20px;
+      z-index: 9500;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      max-width: 360px;
+      pointer-events: none;
+    }
+    .toast-item {
+      pointer-events: auto;
+      background: var(--obsidian);
+      color: var(--ivory);
+      border-left: 4px solid var(--champagne);
+      border-radius: 14px;
+      padding: 13px 16px;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.24);
+      animation: fadeSlideUp 0.35s ease forwards;
+    }
+    .toast-title { font-size: 0.8rem; font-weight: 700; color: var(--champagne-light); }
+    .toast-msg { font-size: 0.76rem; color: rgba(250, 248, 245, 0.88); margin-top: 2px; }
+
+    /* =====================================================================
+       4. VIEW 1: REGISTER & LOGIN GATE
+       ===================================================================== */
+    #auth-gate {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      position: relative;
+      overflow: hidden;
+      background: radial-gradient(circle at top left, #F6EFE6 0%, var(--ivory) 55%, #EDE4D7 100%);
+    }
+    .orb {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(70px);
+      pointer-events: none;
+      animation: floatOrb 12s ease-in-out infinite;
+    }
+    .orb-1 { width: 380px; height: 380px; background: rgba(197, 160, 89, 0.28); top: -90px; left: -80px; }
+    .orb-2 { width: 320px; height: 320px; background: rgba(17, 17, 17, 0.08); bottom: -80px; right: -60px; animation-delay: -5s; }
+
+    .auth-shell {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      max-width: 1040px;
+      background: rgba(255, 255, 255, 0.88);
+      backdrop-filter: blur(20px);
+      border: 1px solid rgba(255, 255, 255, 0.9);
+      border-radius: 32px;
+      box-shadow: 0 30px 70px rgba(17, 17, 17, 0.12);
+      display: grid;
+      grid-template-columns: 1.05fr 1fr;
+      overflow: hidden;
+      animation: fadeSlideUp 0.65s ease forwards;
+    }
+
+    .auth-editorial {
+      position: relative;
+      background: var(--obsidian);
+      color: var(--ivory);
+      padding: 46px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-height: 580px;
+    }
+    .auth-editorial-bg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      opacity: 0.48;
+    }
+    .auth-editorial-gradient {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, rgba(17,17,17,0.5) 0%, rgba(17,17,17,0.3) 45%, rgba(17,17,17,0.92) 100%);
+    }
+    .auth-editorial-content { position: relative; z-index: 2; }
+
+    .brand-mark { display: inline-flex; align-items: center; gap: 10px; }
+    .brand-monogram {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      background: var(--champagne);
+      color: var(--obsidian);
+      font-family: var(--serif);
+      font-style: italic;
+      font-weight: 700;
+      font-size: 1.35rem;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .brand-wordmark { font-family: var(--serif); font-size: 1.85rem; font-weight: 600; letter-spacing: 0.04em; }
+    .brand-wordmark span { color: var(--champagne); font-style: italic; }
+
+    .auth-form-panel {
+      padding: 42px 44px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .auth-tabs {
+      position: relative;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      background: var(--cream);
+      border-radius: 999px;
+      padding: 5px;
+      margin-bottom: 24px;
+      border: 1px solid var(--border);
+    }
+    .auth-tab-pill {
+      position: absolute;
+      top: 5px; left: 5px;
+      width: calc(50% - 5px);
+      height: calc(100% - 10px);
+      background: var(--obsidian);
+      border-radius: 999px;
+      transition: transform 0.36s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .auth-tabs.register-mode .auth-tab-pill { transform: translateX(100%); }
+    .auth-tab-btn {
+      position: relative;
+      z-index: 2;
+      padding: 10px 14px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.14em;
+      color: var(--obsidian);
+      transition: color 0.3s ease;
+    }
+    .auth-tab-btn.active { color: var(--ivory); }
+
+    .field-group { position: relative; margin-bottom: 16px; }
+    .field-input {
+      width: 100%;
+      padding: 20px 16px 8px 16px;
+      border-radius: 14px;
+      border: 1.5px solid var(--border);
+      background: var(--ivory);
+      font-size: 0.9rem;
+      color: var(--obsidian);
+      outline: none;
+      transition: border-color 0.25s ease, box-shadow 0.25s ease;
+    }
+    .field-input:focus {
+      border-color: var(--champagne);
+      background: #FFFFFF;
+      box-shadow: 0 0 0 4px rgba(197, 160, 89, 0.16);
+    }
+    .field-label {
+      position: absolute;
+      left: 16px;
+      top: 50%;
+      transform: translateY(-50%);
+      font-size: 0.82rem;
+      color: var(--muted);
+      pointer-events: none;
+      transition: all 0.22s ease;
+    }
+    .field-input:focus + .field-label,
+    .field-input:not(:placeholder-shown) + .field-label {
+      top: 10px;
+      transform: translateY(0);
+      font-size: 0.64rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      color: var(--champagne-dark);
+    }
+    .pwd-toggle {
+      position: absolute;
+      right: 14px;
+      top: 50%;
+      transform: translateY(-50%);
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: var(--muted);
+      padding: 4px 8px;
+    }
+
+    .primary-btn {
+      width: 100%;
+      padding: 15px 20px;
+      border-radius: 14px;
+      background: var(--obsidian);
+      color: var(--ivory);
+      font-size: 0.76rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.16em;
+      transition: transform 0.2s ease, background 0.25s ease;
+      box-shadow: 0 12px 26px rgba(17, 17, 17, 0.18);
+    }
+    .primary-btn:hover { background: var(--charcoal); transform: translateY(-1px); }
+
+    .gold-btn {
+      width: 100%;
+      padding: 14px 18px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, var(--champagne) 0%, #DFBE7B 100%);
+      color: var(--obsidian);
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.14em;
+      transition: transform 0.2s ease, box-shadow 0.25s ease;
+      box-shadow: 0 10px 24px rgba(197, 160, 89, 0.34);
+    }
+    .gold-btn:hover { transform: translateY(-1px); box-shadow: 0 14px 30px rgba(197, 160, 89, 0.45); }
+
+    .auth-divider {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin: 16px 0;
+      color: var(--muted);
+      font-size: 0.68rem;
+      text-transform: uppercase;
+      letter-spacing: 0.15em;
+    }
+    .auth-divider::before, .auth-divider::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: var(--border);
+    }
+
+    /* =====================================================================
+       5. VIEW 2: INTERACTIVE FASHION MASCOT TOY WELCOME SCENE (#toy-scene)
+       ===================================================================== */
+    #toy-scene {
+      min-height: 100vh;
+      background: radial-gradient(circle at center, #23201C 0%, var(--obsidian) 75%);
+      color: var(--ivory);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 28px 20px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .toy-stage-card {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      max-width: 760px;
+      background: rgba(255, 255, 255, 0.05);
+      backdrop-filter: blur(22px);
+      border: 1px solid rgba(197, 160, 89, 0.38);
+      border-radius: 34px;
+      padding: 40px 34px;
+      text-align: center;
+      box-shadow: 0 32px 80px rgba(0, 0, 0, 0.55);
+      animation: fadeSlideUp 0.6s ease forwards;
+    }
+
+    .toy-header-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 20px;
+    }
+
+    .toy-pill-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: rgba(197, 160, 89, 0.18);
+      border: 1px solid rgba(197, 160, 89, 0.45);
+      color: var(--champagne-light);
+      font-size: 0.68rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.16em;
+    }
+
+    .mascot-arena {
+      position: relative;
+      width: 230px;
+      height: 245px;
+      margin: 8px auto 18px;
+      cursor: pointer;
+      user-select: none;
+    }
+    .mascot-pedestal {
+      position: absolute;
+      bottom: 6px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 150px;
+      height: 24px;
+      border-radius: 50%;
+      background: radial-gradient(ellipse at center, rgba(197,160,89,0.55) 0%, transparent 72%);
+    }
+    .mascot-figure {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      animation: toyBounce 3.2s ease-in-out infinite;
+      transform-origin: bottom center;
+    }
+    .mascot-figure.excited {
+      animation: toyJumpSpin 0.75s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .toy-ear {
+      position: absolute;
+      top: 16px;
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 30% 30%, #F3D99E, var(--champagne));
+      border: 3px solid #FFF8EB;
+      box-shadow: 0 6px 14px rgba(0,0,0,0.3);
+    }
+    .toy-ear.left { left: 42px; }
+    .toy-ear.right { right: 42px; }
+
+    .toy-head {
+      position: absolute;
+      top: 26px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 128px;
+      height: 102px;
+      border-radius: 52px;
+      background: radial-gradient(circle at 35% 28%, #FFFFFF 0%, #F4ECE0 65%, #DFC89D 100%);
+      border: 3px solid var(--champagne);
+      box-shadow: 0 14px 28px rgba(0,0,0,0.35), inset 0 -6px 12px rgba(197,160,89,0.3);
+      z-index: 3;
+    }
+
+    .toy-visor {
+      position: absolute;
+      top: 28px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 96px;
+      height: 36px;
+      border-radius: 18px;
+      background: #141414;
+      border: 2px solid var(--champagne);
+      display: flex;
+      align-items: center;
+      justify-content: space-around;
+      padding: 0 14px;
+      box-shadow: inset 0 2px 8px rgba(255,255,255,0.18);
+    }
+    .toy-eye {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 35%, #FFF, var(--champagne-light));
+      box-shadow: 0 0 10px var(--champagne);
+      animation: toyBlink 4.2s infinite;
+    }
+    .toy-blush {
+      position: absolute;
+      top: 66px;
+      width: 16px;
+      height: 8px;
+      border-radius: 50%;
+      background: rgba(244, 114, 182, 0.45);
+    }
+    .toy-blush.left { left: 20px; }
+    .toy-blush.right { right: 20px; }
+    .toy-smile {
+      position: absolute;
+      bottom: 16px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 24px;
+      height: 12px;
+      border-bottom: 3px solid var(--obsidian);
+      border-radius: 0 0 16px 16px;
+    }
+
+    .toy-body {
+      position: absolute;
+      top: 122px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 96px;
+      height: 82px;
+      border-radius: 36px 36px 28px 28px;
+      background: radial-gradient(circle at 35% 25%, #2C2925 0%, #111111 85%);
+      border: 2.5px solid var(--champagne);
+      z-index: 2;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+    .toy-bowtie {
+      font-size: 1.25rem;
+      color: var(--champagne);
+      margin-top: -14px;
+      text-shadow: 0 2px 8px rgba(197,160,89,0.6);
+    }
+    .toy-heart-core {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      background: radial-gradient(circle, var(--champagne-light), var(--champagne));
+      color: var(--obsidian);
+      font-size: 0.78rem;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-top: 4px;
+      box-shadow: 0 0 14px rgba(197,160,89,0.7);
+    }
+
+    .toy-arm {
+      position: absolute;
+      top: 130px;
+      width: 26px;
+      height: 58px;
+      border-radius: 16px;
+      background: linear-gradient(180deg, var(--champagne-light), var(--champagne));
+      border: 2px solid #FFF;
+      z-index: 1;
+    }
+    .toy-arm.left {
+      left: 44px;
+      transform-origin: top center;
+      animation: toyWaveLeft 1.6s ease-in-out infinite;
+    }
+    .toy-arm.right {
+      right: 44px;
+      transform-origin: top center;
+      animation: toyWaveRight 1.6s ease-in-out infinite;
+    }
+
+    .toy-speech-bubble {
+      position: relative;
+      background: var(--ivory);
+      color: var(--obsidian);
+      border-radius: 24px;
+      padding: 20px 26px;
+      margin: 0 auto 22px;
+      max-width: 580px;
+      border: 2px solid var(--champagne);
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.35);
+    }
+    .toy-speech-bubble::before {
+      content: '';
+      position: absolute;
+      top: -12px;
+      left: 50%;
+      transform: translateX(-50%) rotate(45deg);
+      width: 20px;
+      height: 20px;
+      background: var(--ivory);
+      border-left: 2px solid var(--champagne);
+      border-top: 2px solid var(--champagne);
+    }
+    #toy-dialogue-text {
+      font-family: var(--serif);
+      font-size: 1.5rem;
+      font-weight: 600;
+      line-height: 1.3;
+      min-height: 3.9rem;
+    }
+
+    .toy-actions-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+      margin-bottom: 22px;
+    }
+    .toy-chip-btn {
+      padding: 10px 16px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(197, 160, 89, 0.45);
+      color: var(--champagne-light);
+      font-size: 0.74rem;
+      font-weight: 600;
+      transition: all 0.2s ease;
+    }
+    .toy-chip-btn:hover {
+      background: var(--champagne);
+      color: var(--obsidian);
+      transform: translateY(-2px);
+    }
+
+    /* =====================================================================
+       6. VIEW 3: STYLEMATE LUXURY STOREFRONT
+       ===================================================================== */
+    .announcement-bar {
+      background: var(--obsidian);
+      color: var(--champagne-light);
+      font-size: 0.7rem;
+      font-weight: 600;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      text-align: center;
+      padding: 8px 16px;
+      border-bottom: 1px solid rgba(197, 160, 89, 0.28);
+    }
+
+    .site-header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(250, 248, 245, 0.94);
+      backdrop-filter: blur(18px);
+      border-bottom: 1px solid var(--border);
+    }
+    .container { max-width: 1320px; margin: 0 auto; padding: 0 24px; }
+    .nav-bar {
+      height: 74px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+    .nav-links { display: flex; align-items: center; gap: 18px; }
+    .nav-link {
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.13em;
+      color: var(--obsidian);
+    }
+    .nav-link:hover { color: var(--champagne-dark); }
+
+    .nav-actions { display: flex; align-items: center; gap: 10px; }
+    .search-pill {
+      display: flex;
+      align-items: center;
+      background: #FFFFFF;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 7px 14px;
+      gap: 8px;
+    }
+    .search-pill input {
+      border: none;
+      outline: none;
+      background: transparent;
+      font-size: 0.78rem;
+      width: 180px;
+    }
+
+    .icon-badge-btn {
+      position: relative;
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: #FFFFFF;
+      border: 1px solid var(--border);
+      font-size: 0.95rem;
+      transition: transform 0.15s ease, border-color 0.2s ease;
+    }
+    .icon-badge-btn:hover {
+      border-color: var(--champagne);
+      transform: translateY(-1px);
+    }
+    .badge-count {
+      position: absolute;
+      top: -4px; right: -4px;
+      min-width: 18px; height: 18px;
+      padding: 0 4px;
+      border-radius: 999px;
+      background: var(--champagne);
+      color: var(--obsidian);
+      font-size: 0.65rem;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .user-chip {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 5px 12px 5px 6px;
+      border-radius: 999px;
+      background: var(--cream);
+      border: 1px solid var(--border);
+      font-size: 0.74rem;
+      font-weight: 600;
+    }
+    .user-avatar {
+      width: 26px; height: 26px;
+      border-radius: 50%;
+      background: var(--obsidian);
+      color: var(--champagne);
+      font-size: 0.72rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .hero-card {
+      margin-top: 24px;
+      position: relative;
+      border-radius: 30px;
+      overflow: hidden;
+      background: var(--obsidian);
+      color: var(--ivory);
+      min-height: 410px;
+      display: grid;
+      grid-template-columns: 1.2fr 0.8fr;
+      align-items: center;
+      box-shadow: 0 26px 60px rgba(17, 17, 17, 0.16);
+    }
+    .hero-bg-img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      opacity: 0.4;
+    }
+    .hero-overlay {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(95deg, rgba(17,17,17,0.95) 0%, rgba(17,17,17,0.72) 55%, rgba(17,17,17,0.35) 100%);
+    }
+    .hero-copy { position: relative; z-index: 2; padding: 44px 48px; }
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: rgba(197, 160, 89, 0.18);
+      border: 1px solid rgba(197, 160, 89, 0.42);
+      color: var(--champagne-light);
+      font-size: 0.68rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.18em;
+      margin-bottom: 16px;
+    }
+    .hero-title {
+      font-size: clamp(2.2rem, 4vw, 3.6rem);
+      line-height: 1.08;
+      font-weight: 600;
+      margin-bottom: 14px;
+    }
+    .hero-title em { color: var(--champagne); font-style: italic; }
+
+    .hero-steps-card {
+      position: relative;
+      z-index: 2;
+      margin: 28px 40px 28px 0;
+      background: rgba(250, 248, 245, 0.1);
+      backdrop-filter: blur(18px);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      border-radius: 24px;
+      padding: 24px;
+    }
+    .step-mini-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 0;
+      border-bottom: 1px solid rgba(255,255,255,0.12);
+      font-size: 0.8rem;
+    }
+    .step-mini-row:last-child { border-bottom: none; }
+    .step-num-badge {
+      width: 28px; height: 28px;
+      border-radius: 50%;
+      background: var(--champagne);
+      color: var(--obsidian);
+      font-weight: 800;
+      font-size: 0.75rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .perks-strip {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+      margin-top: 22px;
+      background: #FFFFFF;
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 16px 22px;
+    }
+    .perk-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 0.76rem;
+    }
+    .perk-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: var(--cream);
+      color: var(--champagne-dark);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+
+    .catalog-section { padding: 42px 0 76px; }
+    .catalog-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+    .section-kicker {
+      font-size: 0.68rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.2em;
+      color: var(--champagne-dark);
+      margin-bottom: 4px;
+    }
+    .section-title { font-size: clamp(2rem, 3.2vw, 2.75rem); font-weight: 600; }
+
+    .toolbar-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 24px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .filter-pills { display: flex; flex-wrap: wrap; gap: 8px; }
+    .cat-pill {
+      padding: 9px 16px;
+      border-radius: 999px;
+      background: var(--cream);
+      color: var(--obsidian);
+      font-size: 0.7rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.11em;
+      transition: all 0.22s ease;
+    }
+    .cat-pill:hover { background: #E7DEC8; }
+    .cat-pill.active { background: var(--obsidian); color: var(--ivory); }
+
+    .sort-bar {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 0.76rem;
+      color: var(--muted);
+    }
+    .sort-select {
+      padding: 8px 14px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: #FFFFFF;
+      font-size: 0.74rem;
+      font-weight: 600;
+      color: var(--obsidian);
+      outline: none;
+    }
+
+    .product-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 24px;
+    }
+    .product-card {
+      background: #FFFFFF;
+      border-radius: 22px;
+      border: 1px solid var(--border);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+    .product-card:hover {
+      transform: translateY(-6px);
+      box-shadow: 0 22px 44px rgba(17, 17, 17, 0.1);
+    }
+    .product-media {
+      position: relative;
+      aspect-ratio: 3 / 4;
+      background: var(--cream);
+      overflow: hidden;
+    }
+    .product-media img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: transform 0.6s ease;
+      cursor: pointer;
+    }
+    .product-card:hover .product-media img { transform: scale(1.06); }
+
+    .product-badge {
+      position: absolute;
+      top: 12px; left: 12px;
+      padding: 5px 11px;
+      border-radius: 999px;
+      background: rgba(250, 248, 245, 0.94);
+      font-size: 0.62rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+    }
+    .card-wish-btn {
+      position: absolute;
+      top: 10px; right: 10px;
+      width: 34px; height: 34px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.92);
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.95rem;
+      transition: transform 0.18s ease, background 0.2s ease;
+    }
+    .card-wish-btn:hover { transform: scale(1.08); }
+    .card-wish-btn.saved {
+      background: var(--obsidian);
+      color: var(--champagne);
+      border-color: var(--obsidian);
+    }
+
+    .product-info {
+      padding: 16px 18px 18px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      flex: 1;
+      gap: 12px;
+    }
+    .product-meta-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.68rem;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+    .rating-pill {
+      color: var(--obsidian);
+      font-weight: 700;
+    }
+    .product-name {
+      font-family: var(--serif);
+      font-size: 1.24rem;
+      font-weight: 600;
+      line-height: 1.2;
+      cursor: pointer;
+    }
+    .product-name:hover { color: var(--champagne-dark); }
+
+    .price-row {
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+      margin-top: 6px;
+    }
+    .product-price { font-size: 0.94rem; font-weight: 700; color: var(--obsidian); }
+    .product-mrp { font-size: 0.76rem; color: var(--muted); text-decoration: line-through; }
+    .product-off { font-size: 0.68rem; font-weight: 700; color: #059669; }
+
+    .swatch-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 8px;
+    }
+    .swatch-dot {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      border: 1.5px solid rgba(17, 17, 17, 0.25);
+    }
+
+    .card-cta-row {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 8px;
+    }
+    .choose-dress-btn {
+      width: 100%;
+      padding: 11px 12px;
+      border-radius: 12px;
+      background: var(--obsidian);
+      color: var(--champagne-light);
+      font-size: 0.7rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.11em;
+      transition: background 0.2s ease, color 0.2s ease;
+    }
+    .choose-dress-btn:hover {
+      background: var(--champagne);
+      color: var(--obsidian);
+    }
+    .quick-bag-btn {
+      padding: 0 12px;
+      border-radius: 12px;
+      background: var(--cream);
+      border: 1px solid var(--border);
+      color: var(--obsidian);
+      font-size: 0.72rem;
+      font-weight: 700;
+      transition: background 0.2s ease;
+    }
+    .quick-bag-btn:hover {
+      background: #E5DCCB;
+    }
+
+    .site-footer {
+      background: var(--obsidian);
+      color: rgba(250, 248, 245, 0.78);
+      padding: 48px 0 32px;
+      border-top: 1px solid rgba(197, 160, 89, 0.28);
+    }
+    .footer-grid {
+      display: grid;
+      grid-template-columns: 1.4fr 1fr 1fr 1fr;
+      gap: 32px;
+      padding-bottom: 32px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+    }
+    .footer-heading {
+      color: var(--champagne-light);
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.16em;
+      margin-bottom: 12px;
+    }
+    .footer-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      font-size: 0.8rem;
+    }
+
+    /* =====================================================================
+       7. 3-STEP AI DRESS FIT & REALISTIC PHOTO DRESS-UP STUDIO MODAL
+       ===================================================================== */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background: rgba(17, 17, 17, 0.78);
+      backdrop-filter: blur(8px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      overflow-y: auto;
+    }
+    .studio-modal-panel {
+      position: relative;
+      width: 100%;
+      max-width: 1080px;
+      background: var(--ivory);
+      border-radius: 28px;
+      border: 1px solid rgba(255, 255, 255, 0.8);
+      box-shadow: 0 32px 85px rgba(0, 0, 0, 0.4);
+      overflow: hidden;
+      animation: fadeSlideUp 0.32s ease forwards;
+      max-height: 94vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .studio-topbar {
+      background: var(--obsidian);
+      color: var(--ivory);
+      padding: 16px 26px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid rgba(197, 160, 89, 0.35);
+    }
+
+    .stepper-bar {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      background: var(--cream);
+      border-bottom: 1px solid var(--border);
+    }
+    .step-tab {
+      padding: 12px 14px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--muted);
+      border-bottom: 3px solid transparent;
+      text-align: center;
+    }
+    .step-tab.active {
+      color: var(--obsidian);
+      background: #FFFFFF;
+      border-bottom-color: var(--champagne);
+    }
+    .step-tab.done {
+      color: #059669;
+    }
+
+    .studio-body {
+      display: grid;
+      grid-template-columns: 0.85fr 1.25fr;
+      overflow-y: auto;
+    }
+
+    .studio-dress-preview {
+      background: var(--cream);
+      padding: 24px;
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 14px;
+    }
+    .studio-dress-img-wrap {
+      position: relative;
+      border-radius: 20px;
+      overflow: hidden;
+      aspect-ratio: 3 / 4;
+      max-height: 340px;
+      background: #FFFFFF;
+      border: 1px solid var(--border);
+    }
+    .studio-dress-img-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .studio-steps-area {
+      padding: 26px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .form-grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin: 12px 0 16px;
+    }
+    .studio-input-box label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.66rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      margin-bottom: 5px;
+    }
+    .studio-input {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: 1.5px solid var(--border);
+      background: #FFFFFF;
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: var(--obsidian);
+    }
+    .studio-input:focus {
+      outline: none;
+      border-color: var(--champagne);
+    }
+
+    .verdict-card {
+      border-radius: 20px;
+      padding: 20px;
+      border: 2px solid var(--champagne);
+      background: #FFFFFF;
+      animation: fadeSlideUp 0.35s ease forwards;
+    }
+    .verdict-card.good-fit {
+      border-color: #10B981;
+      background: linear-gradient(180deg, #ECFDF5 0%, #FFFFFF 100%);
+    }
+    .verdict-card.adjust-fit {
+      border-color: #F59E0B;
+      background: linear-gradient(180deg, #FFFBEB 0%, #FFFFFF 100%);
+    }
+
+    /* Realistic Try-On Workspace */
+    .dressup-workspace {
+      display: grid;
+      grid-template-columns: 1.05fr 0.95fr;
+      gap: 18px;
+      align-items: start;
+    }
+    .canvas-frame {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 3 / 4;
+      border-radius: 20px;
+      overflow: hidden;
+      background: #1B1917;
+      border: 2px solid var(--champagne);
+      box-shadow: 0 18px 40px rgba(0,0,0,0.22);
+    }
+    #dressup-canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+    .canvas-status-pill {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(17, 17, 17, 0.78);
+      backdrop-filter: blur(6px);
+      color: var(--champagne-light);
+      font-size: 0.62rem;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      border: 1px solid rgba(197, 160, 89, 0.4);
+      pointer-events: none;
+    }
+    .compare-toggle-btn {
+      position: absolute;
+      bottom: 10px;
+      right: 10px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: rgba(250, 248, 245, 0.92);
+      color: var(--obsidian);
+      font-size: 0.65rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      box-shadow: 0 6px 16px rgba(0,0,0,0.25);
+    }
+    .ai-scan-beam {
+      position: absolute;
+      left: 0; right: 0;
+      height: 4px;
+      background: linear-gradient(90deg, transparent, var(--champagne-light), #FFFFFF, var(--champagne-light), transparent);
+      box-shadow: 0 0 18px var(--champagne);
+      animation: scanLaser 1.6s ease-in-out infinite;
+      pointer-events: none;
+    }
+
+    .upload-dropzone {
+      border: 2px dashed rgba(197, 160, 89, 0.75);
+      background: #FFFFFF;
+      border-radius: 14px;
+      padding: 13px;
+      text-align: center;
+      cursor: pointer;
+      transition: background 0.2s ease, border-color 0.2s ease;
+    }
+    .upload-dropzone:hover {
+      background: var(--cream);
+      border-color: var(--champagne-dark);
+    }
+
+    .confetti-piece {
+      position: absolute;
+      top: -12px;
+      width: 9px;
+      height: 14px;
+      border-radius: 2px;
+      pointer-events: none;
+      z-index: 20;
+      animation: confettiDrop 1.7s ease-out forwards;
+    }
+
+    /* =====================================================================
+       8. SLIDE-OVER DRAWERS (CART & WISHLIST)
+       ===================================================================== */
+    .drawer-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 70;
+      background: rgba(17, 17, 17, 0.55);
+      backdrop-filter: blur(4px);
+      display: flex;
+      justify-content: flex-end;
+    }
+    .drawer-panel {
+      width: 100%;
+      max-width: 430px;
+      height: 100%;
+      background: var(--ivory);
+      box-shadow: -20px 0 50px rgba(0,0,0,0.22);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .drawer-head {
+      padding: 20px 24px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .drawer-body {
+      padding: 18px 24px;
+      overflow-y: auto;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .drawer-foot {
+      padding: 18px 24px;
+      border-top: 1px solid var(--border);
+      background: var(--cream);
+    }
+    .qty-stepper {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--cream);
+      border-radius: 999px;
+      padding: 2px 8px;
+      margin-top: 6px;
+      font-size: 0.74rem;
+      font-weight: 700;
+    }
+
+    /* =====================================================================
+       9. RESPONSIVE BREAKPOINTS
+       ===================================================================== */
+    @media (max-width: 1120px) {
+      .product-grid { grid-template-columns: repeat(3, 1fr); }
+      .perks-strip { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    @media (max-width: 960px) {
+      .product-grid { grid-template-columns: repeat(2, 1fr); }
+      .studio-body { grid-template-columns: 1fr; }
+      .studio-dress-preview { border-right: none; border-bottom: 1px solid var(--border); }
+      .hero-card { grid-template-columns: 1fr; }
+      .hero-steps-card { margin: 0 28px 28px; }
+      .footer-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    @media (max-width: 768px) {
+      .auth-shell { grid-template-columns: 1fr; }
+      .auth-editorial { min-height: 240px; padding: 28px; }
+      .auth-form-panel { padding: 28px 24px; }
+      .nav-links, .search-pill { display: none; }
+      .dressup-workspace { grid-template-columns: 1fr; }
+      .form-grid-3 { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 520px) {
+      .product-grid { grid-template-columns: 1fr; }
+      .perks-strip { grid-template-columns: 1fr; }
+      .footer-grid { grid-template-columns: 1fr; }
+      .hero-copy { padding: 28px 22px; }
+      .toy-stage-card { padding: 26px 18px; }
+    }
+
+
+    /* =====================================================================
+       CHECKOUT, ORDER TRACKING & CUSTOMER FEEDBACK (ADDED FEATURE)
+       ===================================================================== */
+    .sm-flow-backdrop { position:fixed; inset:0; z-index:1200; background:rgba(12,12,12,.62); display:flex; align-items:center; justify-content:center; padding:18px; overflow-y:auto; }
+    .sm-flow-panel { width:min(900px,100%); max-height:92vh; overflow:auto; background:var(--ivory); border:1px solid rgba(197,160,89,.55); border-radius:22px; box-shadow:0 24px 80px rgba(0,0,0,.3); }
+    .sm-flow-head { position:sticky; top:0; z-index:2; display:flex; align-items:center; justify-content:space-between; gap:14px; background:var(--obsidian); color:var(--ivory); padding:20px 24px; }
+    .sm-flow-head h2 { font-family:var(--serif); font-size:1.8rem; font-weight:600; }
+    .sm-flow-close { color:white; font-size:1.6rem; padding:4px 8px; }
+    .sm-flow-content { padding:24px; }
+    .sm-flow-steps { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:22px; }
+    .sm-flow-step { flex:1; min-width:120px; padding:10px; text-align:center; border:1px solid var(--border); border-radius:10px; color:var(--muted); font-size:.76rem; font-weight:700; letter-spacing:.04em; }
+    .sm-flow-step.active { background:var(--obsidian); color:var(--champagne-light); border-color:var(--obsidian); }
+    .sm-form-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px; }
+    .sm-field { display:flex; flex-direction:column; gap:6px; }
+    .sm-field.full { grid-column:1/-1; }
+    .sm-field label { font-size:.78rem; font-weight:700; color:var(--muted); }
+    .sm-field input, .sm-field select, .sm-field textarea { width:100%; min-height:44px; border:1px solid rgba(17,17,17,.18); border-radius:10px; background:white; padding:11px 12px; color:var(--obsidian); outline-color:var(--champagne); }
+    .sm-field textarea { min-height:92px; resize:vertical; }
+    .sm-section-title { font-family:var(--serif); font-size:1.5rem; margin:0 0 14px; }
+    .sm-order-summary { background:#fff; border:1px solid var(--border); border-radius:14px; padding:16px; margin:18px 0; }
+    .sm-summary-line { display:flex; justify-content:space-between; gap:12px; padding:6px 0; font-size:.9rem; }
+    .sm-summary-line.total { border-top:1px solid var(--border); margin-top:6px; padding-top:12px; font-weight:800; font-size:1rem; }
+    .sm-flow-actions { display:flex; justify-content:space-between; gap:12px; flex-wrap:wrap; margin-top:22px; }
+    .sm-btn { border-radius:999px; padding:12px 19px; font-weight:800; letter-spacing:.03em; font-size:.8rem; }
+    .sm-btn.primary { background:var(--obsidian); color:white; }
+    .sm-btn.secondary { border:1px solid var(--border); background:white; color:var(--obsidian); }
+    .sm-note { font-size:.78rem; color:var(--muted); margin-top:10px; }
+    .sm-success-icon { width:58px; height:58px; display:grid; place-items:center; border-radius:50%; background:#e4f5e9; color:#177245; font-size:1.8rem; margin:0 auto 12px; }
+    .sm-confirm-hero { text-align:center; padding:8px 0 18px; }
+    .sm-confirm-hero h3 { font-family:var(--serif); font-size:2rem; margin-bottom:4px; }
+    .sm-order-code { display:inline-block; padding:7px 12px; border-radius:8px; background:#fff; border:1px dashed var(--champagne); font-weight:800; letter-spacing:.08em; margin-top:8px; }
+    .sm-track-list { list-style:none; margin:18px 0; padding:0; }
+    .sm-track-list li { position:relative; display:flex; gap:12px; padding:0 0 18px; color:var(--muted); font-size:.88rem; }
+    .sm-track-list li::before { content:' '; width:14px; height:14px; border-radius:50%; border:2px solid #c9c3b8; background:white; flex:0 0 14px; margin-top:4px; }
+    .sm-track-list li.done { color:var(--obsidian); }
+    .sm-track-list li.done::before { border-color:#16865b; background:#16865b; box-shadow:inset 0 0 0 3px white; }
+    .sm-track-list li:not(:last-child)::after { content:''; position:absolute; left:6px; top:20px; bottom:0; width:2px; background:#ddd7cc; }
+    .sm-rating-row { display:flex; gap:6px; margin:8px 0 14px; }
+    .sm-star { color:#bdb6a9; font-size:1.8rem; padding:0 3px; }
+    .sm-star.selected { color:#c18b19; }
+    .sm-orders-card { border:1px solid var(--border); border-radius:13px; background:white; padding:14px; margin:12px 0; }
+    .sm-orders-card h4 { font-size:1.25rem; }
+    .sm-top-actions { display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
+    @media (max-width:600px) { .sm-flow-backdrop { padding:8px; align-items:flex-start; } .sm-flow-panel { max-height:96vh; border-radius:15px; margin:auto 0; } .sm-flow-head { padding:15px 17px; } .sm-flow-content { padding:17px; } .sm-form-grid { grid-template-columns:1fr; } .sm-field.full { grid-column:auto; } .sm-flow-head h2 { font-size:1.45rem; } }
+
+  </style>
+</head>
+<body>
+
+  <!-- Curtain Overlay -->
+  <div id="curtain-overlay" aria-hidden="true">
+    <div class="curtain-panel curtain-left"><span class="curtain-brand">STYLEMATE</span></div>
+    <div class="curtain-panel curtain-right"></div>
+  </div>
+
+  <!-- Toast Notifications -->
+  <div id="toast-container" aria-live="polite"></div>
+
+  <!-- =====================================================================
+       VIEW 1: REGISTER & LOGIN GATE
+       ===================================================================== -->
+  <section id="auth-gate">
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+
+    <div class="auth-shell">
+      <div class="auth-editorial">
+        <img
+          class="auth-editorial-bg"
+          src="https://images.unsplash.com/photo-1509631179647-0177331693ae?auto=format&fit=crop&w=900&q=80"
+          alt="Editorial fashion look"
+        />
+        <div class="auth-editorial-gradient"></div>
+        <div class="auth-editorial-content">
+          <div class="brand-mark">
+            <span class="brand-monogram">S</span>
+            <span class="brand-wordmark">Style<span>Mate</span></span>
+          </div>
+        </div>
+        <div class="auth-editorial-content">
+          <p class="section-kicker" style="color: var(--champagne-light); margin-bottom: 8px;">AI Fit &amp; Virtual Atelier</p>
+          <h1 style="font-size: 2.5rem; line-height: 1.1; font-weight: 600; margin-bottom: 12px;">
+            Try every silhouette <em>before</em> it leaves the rack.
+          </h1>
+          <p style="font-size: 0.86rem; color: rgba(250,248,245,0.82); max-width: 38ch;">
+            Browse 16+ luxury wardrobe pieces, verify your exact size block, and drape any garment onto your portrait with your face completely preserved.
+          </p>
+        </div>
+      </div>
+
+      <div class="auth-form-panel">
+        <div id="auth-tabs" class="auth-tabs">
+          <div class="auth-tab-pill"></div>
+          <button type="button" id="tab-login" class="auth-tab-btn active" onclick="switchAuthTab('login')">Sign In</button>
+          <button type="button" id="tab-register" class="auth-tab-btn" onclick="switchAuthTab('register')">Create Account</button>
+        </div>
+
+        <form id="auth-form" onsubmit="handleAuthSubmit(event)">
+          <div id="register-name-field" class="field-group hidden">
+            <input type="text" id="auth-name" class="field-input" placeholder=" " autocomplete="name" />
+            <label for="auth-name" class="field-label">Full Name</label>
+          </div>
+
+          <div class="field-group">
+            <input type="email" id="auth-email" class="field-input" placeholder=" " required autocomplete="email" />
+            <label for="auth-email" class="field-label">Email Address</label>
+          </div>
+
+          <div class="field-group">
+            <input type="password" id="auth-password" class="field-input" placeholder=" " required autocomplete="current-password" />
+            <label for="auth-password" class="field-label">Password</label>
+            <button type="button" class="pwd-toggle" onclick="togglePasswordVisibility()">Show</button>
+          </div>
+
+          <button type="submit" id="auth-submit-btn" class="primary-btn btn-shimmer">Enter Atelier</button>
+        </form>
+
+        <div class="auth-divider">or</div>
+
+        <button type="button" class="gold-btn btn-shimmer" onclick="enterAsGuest()">Continue as Guest Stylist</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- =====================================================================
+       VIEW 2: INTERACTIVE MASCOT WELCOME SCENE ("PIP")
+       ===================================================================== -->
+  <section id="toy-scene" class="hidden">
+    <div class="toy-stage-card">
+      <div class="toy-header-bar">
+        <span class="toy-pill-badge">✦ Fit Concierge · Pip</span>
+        <button type="button" class="toy-chip-btn" onclick="skipToHomepage()">Skip to Storefront →</button>
+      </div>
+
+      <div class="mascot-arena" onclick="pokeMascot()" title="Click Pip to say hello!">
+        <div class="mascot-figure" id="mascot-figure">
+          <div class="toy-ear left"></div>
+          <div class="toy-ear right"></div>
+          <div class="toy-arm left"></div>
+          <div class="toy-arm right"></div>
+          <div class="toy-head">
+            <div class="toy-visor">
+              <span class="toy-eye"></span>
+              <span class="toy-eye"></span>
+            </div>
+            <span class="toy-blush left"></span>
+            <span class="toy-blush right"></span>
+            <span class="toy-smile"></span>
+          </div>
+          <div class="toy-body">
+            <span class="toy-bowtie">❖</span>
+            <span class="toy-heart-core">SM</span>
+          </div>
+        </div>
+        <div class="mascot-pedestal"></div>
+      </div>
+
+      <div class="toy-speech-bubble">
+        <p id="toy-dialogue-text">Welcome to StyleMate! Explore 16 curated pieces and drape any garment onto your body while keeping your face untouched.</p>
+      </div>
+
+      <div class="toy-actions-row">
+        <button type="button" class="toy-chip-btn" onclick="setMascotLine('fit')">How does Fit Check work?</button>
+        <button type="button" class="toy-chip-btn" onclick="setMascotLine('photo')">Realistic Drape tip</button>
+        <button type="button" class="toy-chip-btn" onclick="pokeMascot()">Spin Pip</button>
+      </div>
+
+      <button type="button" class="gold-btn btn-shimmer" onclick="enterHomepageFromToy()">Enter StyleMate Storefront</button>
+    </div>
+  </section>
+
+  <!-- =====================================================================
+       VIEW 3: STYLEMATE LUXURY E-COMMERCE STOREFRONT
+       ===================================================================== -->
+  <div id="main-app" class="hidden">
+    <div class="announcement-bar">
+      Complimentary Express Delivery on orders above ₹4,999 · Face-Preserving AI Virtual Try-On Studio
+    </div>
+
+    <header class="site-header">
+      <div class="container nav-bar">
+        <a href="#" class="brand-mark" style="text-decoration:none; color:var(--obsidian);" onclick="selectCategory('All')">
+          <span class="brand-monogram">S</span>
+          <span class="brand-wordmark">Style<span>Mate</span></span>
+        </a>
+
+        <nav class="nav-links">
+          <button type="button" class="nav-link" onclick="selectCategory('All'); document.getElementById('catalog').scrollIntoView();">All Edit</button>
+          <button type="button" class="nav-link" onclick="selectCategory('Dresses'); document.getElementById('catalog').scrollIntoView();">Dresses</button>
+          <button type="button" class="nav-link" onclick="selectCategory('Outerwear'); document.getElementById('catalog').scrollIntoView();">Outerwear</button>
+          <button type="button" class="nav-link" onclick="selectCategory('Sets'); document.getElementById('catalog').scrollIntoView();">Co-ords</button>
+          <button type="button" class="nav-link" onclick="openStudioWithProduct(PRODUCTS[0].id)">Virtual Studio</button>
+        </nav>
+
+        <div class="nav-actions">
+          <label class="search-pill">
+            <span>⌕</span>
+            <input type="search" id="search-input" placeholder="Search 16+ styles, fabrics..." oninput="renderCatalog()" />
+          </label>
+
+          <button type="button" class="icon-badge-btn" onclick="toggleDrawer('wishlist', true)" aria-label="Wishlist">
+            <span>♡</span>
+            <span class="badge-count" id="wishlist-count">0</span>
+          </button>
+
+          <button type="button" class="icon-badge-btn" onclick="toggleDrawer('cart', true)" aria-label="Bag">
+            <span>🛍</span>
+            <span class="badge-count" id="cart-count">0</span>
+          </button>
+
+          <button type="button" class="icon-badge-btn" onclick="openOrdersScreen()" aria-label="My orders" title="My Orders" style="width:auto;padding:0 12px;font-size:.75rem;font-weight:700;">Orders</button>
+
+          <div class="user-chip">
+            <span class="user-avatar" id="user-avatar">G</span>
+            <span id="user-display-name">Guest</span>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <main class="container">
+      <section class="hero-card">
+        <img
+          class="hero-bg-img"
+          src="https://images.unsplash.com/photo-1490481651871-ab68de25d43d?auto=format&fit=crop&w=1400&q=80"
+          alt="Tailored garments on rack"
+        />
+        <div class="hero-overlay"></div>
+
+        <div class="hero-copy">
+          <span class="eyebrow">✦ Autumn / Winter Atelier Collection</span>
+          <h2 class="hero-title">Check the fit, <em>wear the look</em> on your portrait.</h2>
+          <p style="font-size: 0.92rem; color: rgba(250,248,245,0.82); max-width: 46ch; margin-bottom: 22px;">
+            Shop 16 ready-to-wear silhouettes across dresses, blazers, silk co-ords, knitwear, and accessories—with smart garment isolation that keeps your face 100% unchanged.
+          </p>
+          <div style="display:flex; flex-wrap:wrap; gap:12px;">
+            <button type="button" class="gold-btn btn-shimmer" style="max-width: 230px;" onclick="openStudioWithProduct(PRODUCTS[0].id)">
+              Launch Dress-Up Studio
+            </button>
+            <a href="#catalog" class="cat-pill" style="display:inline-flex; align-items:center; text-decoration:none; padding: 14px 20px;">
+              Browse Full Catalog
+            </a>
+          </div>
+        </div>
+
+        <div class="hero-steps-card">
+          <div class="step-mini-row">
+            <span class="step-num-badge">1</span>
+            <span>Enter chest, waist &amp; hip measurements (in)</span>
+          </div>
+          <div class="step-mini-row">
+            <span class="step-num-badge">2</span>
+            <span>Get instant size &amp; drape fit verdict</span>
+          </div>
+          <div class="step-mini-row">
+            <span class="step-num-badge">3</span>
+            <span>Realistic body drape with your original face preserved</span>
+          </div>
+        </div>
+      </section>
+
+      <section class="perks-strip" aria-label="Storefront Guarantees">
+        <div class="perk-item">
+          <span class="perk-icon">✦</span>
+          <div>
+            <strong>Face-Locked Try-On</strong>
+            <div style="color:var(--muted); font-size:0.72rem;">Head &amp; features stay untouched</div>
+          </div>
+        </div>
+        <div class="perk-item">
+          <span class="perk-icon">⚡</span>
+          <div>
+            <strong>48-Hour Dispatch</strong>
+            <div style="color:var(--muted); font-size:0.72rem;">Insured luxury courier delivery</div>
+          </div>
+        </div>
+        <div class="perk-item">
+          <span class="perk-icon">↺</span>
+          <div>
+            <strong>14-Day Easy Returns</strong>
+            <div style="color:var(--muted); font-size:0.72rem;">Free doorstep size exchanges</div>
+          </div>
+        </div>
+        <div class="perk-item">
+          <span class="perk-icon">❖</span>
+          <div>
+            <strong>Artisan Fabrics</strong>
+            <div style="color:var(--muted); font-size:0.72rem;">Mulberry silk, merino &amp; linen</div>
+          </div>
+        </div>
+      </section>
+
+      <section id="catalog" class="catalog-section">
+        <div class="catalog-header">
+          <div>
+            <p class="section-kicker">Ready-To-Wear Wardrobe</p>
+            <h2 class="section-title">Shop &amp; Try On the Collection</h2>
+          </div>
+        </div>
+
+        <div class="toolbar-controls">
+          <div class="filter-pills" id="category-pills">
+            <button type="button" class="cat-pill active" data-cat="All" onclick="selectCategory('All')">All (16)</button>
+            <button type="button" class="cat-pill" data-cat="Dresses" onclick="selectCategory('Dresses')">Dresses</button>
+            <button type="button" class="cat-pill" data-cat="Outerwear" onclick="selectCategory('Outerwear')">Outerwear</button>
+            <button type="button" class="cat-pill" data-cat="Sets" onclick="selectCategory('Sets')">Sets</button>
+            <button type="button" class="cat-pill" data-cat="Tops" onclick="selectCategory('Tops')">Tops</button>
+            <button type="button" class="cat-pill" data-cat="Bottoms" onclick="selectCategory('Bottoms')">Bottoms</button>
+            <button type="button" class="cat-pill" data-cat="Accessories" onclick="selectCategory('Accessories')">Accessories</button>
+          </div>
+
+          <div class="sort-bar">
+            <span id="result-count-label">Showing 16 products</span>
+            <select id="sort-select" class="sort-select" onchange="renderCatalog()" aria-label="Sort products">
+              <option value="featured">Sort: Featured</option>
+              <option value="price-asc">Price: Low to High</option>
+              <option value="price-desc">Price: High to Low</option>
+              <option value="rating">Top Rated</option>
+              <option value="discount">Biggest Savings</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="product-grid" id="product-grid"></div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="container">
+        <div class="footer-grid">
+          <div>
+            <div class="brand-mark" style="margin-bottom: 12px;">
+              <span class="brand-monogram">S</span>
+              <span class="brand-wordmark" style="color:var(--ivory);">Style<span>Mate</span></span>
+            </div>
+            <p style="font-size:0.8rem; max-width:34ch; color:rgba(250,248,245,0.68);">
+              Contemporary luxury tailoring paired with proportion-aware fit diagnostics and face-preserving virtual dress-up.
+            </p>
+          </div>
+          <div>
+            <h4 class="footer-heading">Categories</h4>
+            <ul class="footer-list">
+              <li>Evening &amp; Midi Dresses</li>
+              <li>Structured Blazers &amp; Coats</li>
+              <li>Silk Co-ord Sets</li>
+              <li>Leather Bags &amp; Footwear</li>
+            </ul>
+          </div>
+          <div>
+            <h4 class="footer-heading">Client Care</h4>
+            <ul class="footer-list">
+              <li>Size &amp; Measurement Guide</li>
+              <li>Shipping &amp; 14-Day Exchanges</li>
+              <li>Garment Care &amp; Alteration</li>
+              <li>Private Stylist Concierge</li>
+            </ul>
+          </div>
+          <div>
+            <h4 class="footer-heading">Atelier</h4>
+            <ul class="footer-list">
+              <li>Our Fabric Mills</li>
+              <li>Responsible Packaging</li>
+              <li>Flagship Boutiques</li>
+            </ul>
+          </div>
+        </div>
+        <div style="padding-top:20px; font-size:0.74rem; color:rgba(250,248,245,0.52); display:flex; justify-content:space-between; flex-wrap:wrap; gap:10px;">
+          <span>© 2026 StyleMate Atelier. All rights reserved.</span>
+          <span>Prices inclusive of applicable taxes.</span>
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <!-- =====================================================================
+       3-STEP AI DRESS FIT & REALISTIC PHOTO DRESS-UP STUDIO MODAL
+       ===================================================================== -->
+  <div id="studio-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="studio-title">
+    <div class="studio-modal-panel" style="position: relative;">
+      <div class="studio-topbar">
+        <div>
+          <p class="section-kicker" style="color: var(--champagne-light); margin-bottom: 2px;">StyleMate Atelier Try-On</p>
+          <h3 id="studio-title" style="font-size: 1.45rem; font-weight: 600;">Virtual Fit &amp; Realistic Body Drape</h3>
+        </div>
+        <button type="button" style="color: var(--ivory); font-size: 1.2rem; padding: 6px 10px;" onclick="closeStudioModal()" aria-label="Close studio">✕</button>
+      </div>
+
+      <div class="stepper-bar">
+        <div id="step-tab-1" class="step-tab active">1. Measurements</div>
+        <div id="step-tab-2" class="step-tab">2. Fit Verdict</div>
+        <div id="step-tab-3" class="step-tab">3. Realistic Try-On</div>
+      </div>
+
+      <div class="studio-body">
+        <div class="studio-dress-preview">
+          <div class="studio-dress-img-wrap">
+            <img id="studio-dress-img" src="" alt="Selected garment" />
+          </div>
+          <div>
+            <div style="display:flex; justify-content:space-between; align-items:baseline; gap:8px;">
+              <h4 id="studio-dress-name" style="font-size: 1.38rem; font-weight: 600;"></h4>
+              <span id="studio-dress-price" style="font-weight: 700; font-size: 0.92rem; white-space:nowrap;"></span>
+            </div>
+            <p id="studio-dress-note" style="font-size: 0.78rem; color: var(--muted); margin-top: 4px;"></p>
+          </div>
+          <div style="display:flex; gap:8px;">
+            <button type="button" class="choose-dress-btn" onclick="addCurrentDressToBag()">Add Recommended Size to Bag</button>
+            <button type="button" class="icon-badge-btn" onclick="toggleWishlistItem(state.currentProduct.id)" title="Save to Wishlist">♡</button>
+          </div>
+        </div>
+
+        <div class="studio-steps-area">
+          <!-- Step 1 -->
+          <div id="studio-step-1">
+            <h4 style="font-size: 1.5rem; font-weight: 600;">Enter Your Measurements</h4>
+            <p style="font-size: 0.82rem; color: var(--muted);">Your measurements calibrate both our size recommendation and the torso drape proportions in Step 3.</p>
+
+            <div class="form-grid-3">
+              <div class="studio-input-box">
+                <label for="meas-chest">Chest (in)</label>
+                <input type="number" id="meas-chest" class="studio-input" value="35" min="26" max="54" step="0.5" />
+              </div>
+              <div class="studio-input-box">
+                <label for="meas-waist">Waist (in)</label>
+                <input type="number" id="meas-waist" class="studio-input" value="28" min="22" max="48" step="0.5" />
+              </div>
+              <div class="studio-input-box">
+                <label for="meas-hips">Hips (in)</label>
+                <input type="number" id="meas-hips" class="studio-input" value="38" min="28" max="58" step="0.5" />
+              </div>
+            </div>
+
+            <button type="button" class="primary-btn btn-shimmer" onclick="computeFitVerdict()">Calculate Fit &amp; Continue →</button>
+          </div>
+
+          <!-- Step 2 -->
+          <div id="studio-step-2" class="hidden">
+            <div id="verdict-card" class="verdict-card">
+              <span id="verdict-badge" class="eyebrow" style="margin-bottom:8px;">Recommended Size</span>
+              <h4 id="verdict-heading" style="font-size: 1.6rem; font-weight: 600; margin-bottom: 6px;"></h4>
+              <p id="verdict-detail" style="font-size: 0.84rem; color: var(--charcoal);"></p>
+            </div>
+
+            <div style="display:flex; gap:10px; margin-top: 16px;">
+              <button type="button" class="cat-pill" style="padding:13px 16px;" onclick="goToStudioStep(1)">← Edit Sizes</button>
+              <button type="button" class="gold-btn btn-shimmer" onclick="goToStudioStep(3)">Try Garment On My Photo →</button>
+            </div>
+          </div>
+
+          <!-- Step 3 -->
+          <div id="studio-step-3" class="hidden">
+            <h4 style="font-size: 1.45rem; font-weight: 600; margin-bottom: 2px;">Face-Preserving Virtual Dress-Up</h4>
+            <p style="font-size: 0.78rem; color: var(--muted); margin-bottom: 10px;">
+              Your original face, hair, and background stay locked while the garment silhouette drapes naturally below your neckline.
+            </p>
+
+            <div class="dressup-workspace">
+              <div>
+                <div class="canvas-frame">
+                  <canvas id="dressup-canvas" width="540" height="720"></canvas>
+                  <span class="canvas-status-pill" id="canvas-status-badge">✦ Face Locked · Drape Active</span>
+                  <button
+                    type="button"
+                    class="compare-toggle-btn"
+                    onmousedown="setCompareOriginal(true)"
+                    onmouseup="setCompareOriginal(false)"
+                    onmouseleave="setCompareOriginal(false)"
+                    ontouchstart="setCompareOriginal(true)"
+                    ontouchend="setCompareOriginal(false)"
+                  >Hold to Compare Original</button>
+                  <div id="scan-beam" class="ai-scan-beam hidden"></div>
+                </div>
+              </div>
+
+              <div style="display:flex; flex-direction:column; gap:11px;">
+                <label class="upload-dropzone" for="photo-upload-input">
+                  <div style="font-size:0.78rem; font-weight:700;">Upload Your Portrait Photo</div>
+                  <div style="font-size:0.68rem; color:var(--muted);">Face &amp; shoulders visible · JPG or PNG</div>
+                  <input type="file" id="photo-upload-input" accept="image/*" class="hidden" onchange="handleUserPhotoUpload(event)" />
+                </label>
+
+                <button type="button" class="gold-btn btn-shimmer" id="generate-ai-tryon-btn" style="width:100%; border-radius:12px;" onclick="generateAITryOn()">✦ Generate AI Try-On</button>
+                <p id="ai-tryon-status" role="status" aria-live="polite" style="font-size:0.72rem; color:var(--muted);">Upload your photo, then generate a realistic AI try-on.</p>
+                <button type="button" class="cat-pill" style="width:100%; border-radius:12px;" onclick="useSamplePortrait()">Use Full-Body Sample Model</button>
+
+                <div class="studio-input-box">
+                  <label for="dress-width"><span>Shoulder &amp; Torso Width</span><span id="width-val">100%</span></label>
+                  <input type="range" id="dress-width" min="70" max="140" value="100" style="width:100%;" oninput="updateOverlayControls()" />
+                </div>
+
+                <div class="studio-input-box">
+                  <label for="dress-scale"><span>Garment Length</span><span id="scale-val">100%</span></label>
+                  <input type="range" id="dress-scale" min="70" max="140" value="100" style="width:100%;" oninput="updateOverlayControls()" />
+                </div>
+
+                <div class="studio-input-box">
+                  <label for="dress-y"><span>Neckline Position (Y)</span><span id="y-val">0px</span></label>
+                  <input type="range" id="dress-y" min="-110" max="110" value="0" style="width:100%;" oninput="updateOverlayControls()" />
+                </div>
+
+                <div class="studio-input-box">
+                  <label for="dress-x"><span>Horizontal Center (X)</span><span id="x-val">0px</span></label>
+                  <input type="range" id="dress-x" min="-80" max="80" value="0" style="width:100%;" oninput="updateOverlayControls()" />
+                </div>
+
+                <div class="studio-input-box">
+                  <label for="dress-lighting"><span>Ambient Shadow &amp; Blend</span><span id="lighting-val">96%</span></label>
+                  <input type="range" id="dress-lighting" min="65" max="100" value="96" style="width:100%;" oninput="updateOverlayControls()" />
+                </div>
+
+                <div style="display:flex; gap:8px; margin-top:4px;">
+                  <button type="button" class="cat-pill" style="padding:11px 12px;" onclick="goToStudioStep(2)">← Fit</button>
+                  <button type="button" class="primary-btn btn-shimmer" style="padding:12px;" onclick="celebrateLook()">Save &amp; Download Look</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       DRAWERS: WISHLIST & BAG
+       ===================================================================== -->
+  <div id="drawer-backdrop" class="drawer-backdrop hidden" onclick="handleBackdropDrawerClick(event)">
+    <aside id="wishlist-drawer" class="drawer-panel hidden">
+      <div>
+        <div class="drawer-head">
+          <h3 style="font-size: 1.5rem; font-weight: 600;">Saved Wishlist</h3>
+          <button type="button" onclick="toggleDrawer('wishlist', false)">✕</button>
+        </div>
+        <div id="wishlist-items" class="drawer-body"></div>
+      </div>
+      <div class="drawer-foot">
+        <button type="button" class="primary-btn" onclick="toggleDrawer('wishlist', false)">Continue Browsing</button>
+      </div>
+    </aside>
+
+    <aside id="cart-drawer" class="drawer-panel hidden">
+      <div>
+        <div class="drawer-head">
+          <h3 style="font-size: 1.5rem; font-weight: 600;">Shopping Bag</h3>
+          <button type="button" onclick="toggleDrawer('cart', false)">✕</button>
+        </div>
+        <div id="cart-items" class="drawer-body"></div>
+      </div>
+      <div class="drawer-foot">
+        <div id="shipping-progress" style="font-size:0.74rem; color:var(--champagne-dark); font-weight:600; margin-bottom:10px;"></div>
+        <div style="display:flex; justify-content:space-between; font-weight:700; margin-bottom:12px;">
+          <span>Subtotal</span>
+          <span id="cart-subtotal">₹0</span>
+        </div>
+        <button type="button" class="gold-btn btn-shimmer" onclick="checkoutDemo()">Proceed to Checkout</button>
+      </div>
+    </aside>
+  </div>
+
+  <script>
+    /* =====================================================================
+       FULL 16-ITEM LUXURY E-COMMERCE CATALOG (WITH GARMENT CUTOUT METADATA)
+       ===================================================================== */
+    const PRODUCTS = [
+      {
+        id: 'solstice-satin-midi',
+        name: 'Solstice Champagne Satin Midi',
+        category: 'Dresses',
+        fabric: '100% Mulberry Silk Satin',
+        price: 6490,
+        mrp: 7990,
+        rating: 4.9,
+        reviews: 142,
+        badge: 'Bestseller',
+        colors: ['#DFC498', '#18181B', '#7C2D12'],
+        necklineType: 'sweetheart',
+        garmentCropTop: 0.24,
+        garmentCropBottom: 0.94,
+        drapeColor: '#D41928',
+        note: 'Bias-cut fluid satin with a soft cowl neckline and adjustable straps.',
+        img: 'https://images.unsplash.com/photo-1595777457583-95e059d581b8?auto=format&fit=crop&w=700&q=80'
+      },
+      {
+        id: 'atelier-structured-blazer',
+        name: 'Atelier Tailored Linen Blazer',
+        category: 'Outerwear',
+        fabric: 'Belgian Flax Linen Blend',
+        price: 7890,
+        mrp: 9500,
+        rating: 4.8,
+        reviews: 98,
+        badge: 'New Cut',
+        colors: ['#D6C7B2', '#111111'],
+        necklineType: 'vneck',
+        garmentCropTop: 0.22,
+        garmentCropBottom: 0.85,
+        drapeColor: '#C8B8A2',
+        note: 'Sharp shoulders with a relaxed waist silhouette suited for layering.',
+        img: 'https://images.unsplash.com/photo-1591047139829-d91aecb6caea?auto=format&fit=crop&w=700&q=80'
+      },
+      {
+        id: 'velvet-evening-column',
+        name: 'Nocturne Velvet Column Gown',
+        category: 'Dresses',
+        fabric: 'Plush Silk-Rayon Velvet',
+        price: 9200,
+        mrp: 11500,
+        rating: 4.9,
+        reviews: 76,
+        badge: 'Evening',
+        colors: ['#18181B', '#4C0519'],
+        necklineType: 'sweetheart',
+        garmentCropTop: 0.25,
+        garmentCropBottom: 0.96,
+        drapeColor: '#1E1B1E',
+        note: 'Figure-skimming stretch velvet with subtle side slit movement.',
+        img: 'https://images.unsplash.com/photo-1566174053879-31528523f8ae?auto=format&fit=crop&w=700&q=80'
+      },
+      {
+        id: 'monochrome-silk-coord',
+        name: 'Ivory Silk Two-Piece Set',
+        category: 'Sets',
+        fabric: 'Washed Crepe de Chine',
+        price: 5950,
+        mrp: 7200,
+        rating: 4.7,
+        reviews: 114,
+        badge: 'Co-ord Edit',
+        colors: ['#FAF8F5', '#C5A059'],
+        necklineType: 'crew',
+        garmentCropTop: 0.23,
+        garmentCropBottom: 0.92,
+        drapeColor: '#EAE3D5',
+        note: 'Cropped boxy top paired with wide-leg tailored trousers.',
+        img: 'https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?auto=format&fit=crop&w=700&q=80'
+      },
+      {
+        id: 'verona-pleated-maxi',
+        name: 'Verona Sunburst Pleated Dress',
+        category: 'Dresses',
+        fabric: 'Lightweight Georgette',
+        price: 5490,
+        mrp: 6890,
+        rating: 4.8,
+        reviews: 203,
+        badge: 'Trending',
+        colors: ['#C2410C', '#E6CFA3', '#1E293B'],
+        necklineType: 'vneck',
+        garmentCropTop: 0.24,
+        garmentCropBottom: 0.94,
+        drapeColor: '#B85A3A',
+        note: 'Accordion-pleated skirt with cinched waist tie and airy sleeves.',
+        img: 'https://images.unsplash.com/photo-1572804013309-59a88b7e92f1?auto=format&fit=crop&w=700&q=80'
+      },
+      {
+        id: 'kensington-wool-trench',
+        name: 'Kensington Belted Wool Trench',
+        category: 'Outerwear',
+        fabric: 'Double-Faced Merino Wool',
+        price: 11490,
+        mrp: 14200,
+        rating: 4.9,
+        reviews: 64,
+        badge: 'Limited',
+        colors: ['#A88B67', '#1C1917'],
+        necklineType: 'vneck',
+        garmentCropTop: 0.22,
+        garmentCropBottom: 0.95,
+        drapeColor: '#9A7D56',
+        note: 'Full-length tailored overcoat with horn buttons and storm flap.',
+        img: 'https://images.unsplash.com/photo-1539533018447-63fcce2678e3?auto=format&fit=crop&w=700&q=80'
+      },
+      {
+        id: 'riviera-linen-wrap',
+        name: 'Riviera Draped Linen Wrap Dress',
+        category: 'Dresses',
+        fabric: 'Organic Breathable Linen',
+        price: 4690,
+        mrp: 5800,
+        rating: 4.6,
+        reviews: 189,
+        badge: 'Summer Staple',
+        colors: ['#F5F5F4', '#94A3B8'],
+        necklineType: 'vneck',
+        garmentCropTop: 0.24,
+        garmentCropBottom: 0.92,
+        drapeColor: '#E8E4DC',
+        note: 'Adjustable wrap waist for custom bust and hip ease.',
+        img: 'https://images.unsplash.com/photo-1496747611176-843222e1e57c?auto=format&fit=crop&w=700&q=80'
+      },
+      {
+        id: 'milan-cashmere-turtleneck',
+        name: 'Milan Fine-Knit Cashmere Top',
+        category: 'Tops',
+        fabric: 'Grade-A Inner Mongolian Cashmere',
+        price: 4290,
+        mrp: 5200,
+        rating: 4.9,
+        reviews: 158,
+        badge: 'Essential',
+        colors: ['#E7E5E4', '#18181B', '#967230'],
+        necklineType: 'crew',
+        garmentCropTop: 0.23,
+        garmentCropBottom: 0.78,
+        drapeColor: '#D6D1C9',
+        note: 'Featherweight ribbed mock-neck knit designed for effortless tucking.',
+        img: 'https://images.unsplash.com/photo-1576566588028-4147f3842f27?auto=format&fit=crop&w=700&q=80'
+      },
+      {
+        id: 'palazzo-tailored-trousers',
+        name: 'Sienna High-Waist Palazzo Trousers',
+        category: 'Bottoms',
+        fabric: 'Italian Viscose Twill',
+        price: 4490,
+        mrp: 5490,
+        rating: 4.7,
+        reviews: 131,
+        badge: 'Tailored',
+        colors: ['#292524', '#D6D3D1'],
+        necklineType: 'crew',
+        garmentCropTop: 0.34,
+        garmentCropBottom: 0.96,
+        drapeColor: '#2E2A27',
+        note: 'Elongating front pleats with crisp crease and fluid leg drape.',
+        img: 'https://images.unsplash.com/photo-1594633312681-425c7b97ccd1?auto=format&fit=crop&w=700&q=80'
+      },
+      {
+        id: 'sorrento-tweed-suit-set',
+        name: 'Sorrento Bouclé Jacket & Skirt Set',
+        category: 'Sets',
+        fabric: 'Textured Cotton-Wool Bouclé',
+        price: 8690,
+        mrp: 10900,
+        rating: 4.8,
+        reviews: 82,
+        badge: 'Atelier Pick',
+        colors: ['#FAF8F5', '#111111'],
+        necklineType: 'crew',
+        garmentCropTop: 0.23,
+        garmentCropBottom: 0.88,
+        drapeColor: '#EFECE6',
+        note: 'Cropped gold-button jacket paired with an A-line mini skirt.',
+        img: 'https://images.unsplash.com/photo-1551163943-3f6a855d1153?auto=format&fit=crop&w=700&q=80'
+      },
+      {
+        id: 'organza-bishop-blouse',
+        name: 'Lumière Silk Organza Blouse',
+        category: 'Tops',
+        fabric: 'Sheer Silk Organza & Camisole',
+        price: 3990,
+        mrp: 4990,
+        rating: 4.7,
+        reviews: 95,
+        badge: 'Occasion',
+        colors: ['#FFFBEB', '#C5A059'],
+        necklineType: 'vneck',
+        garmentCropTop: 0.24,
+        garmentCropBottom: 0.80,
+        drapeColor: '#F3EAD8',
+        note: 'Voluminous bishop cuffs with detachable tonal slip lining.',
+        img: 'https://images.unsplash.com/photo-1564257631407-4deb1f99d992?auto=format&fit=crop&w=700&q=80'
+      },
+      {
+        id: 'moto-nappa-jacket',
+        name: 'Valencia Cropped Nappa Jacket',
+        category: 'Outerwear',
+        fabric: 'Supple Matte Vegan Leather',
+        price: 8290,
+        mrp: 9990,
+        rating: 4.8,
+        reviews: 109,
+        badge: 'Bestseller',
+        colors: ['#18181B', '#57534E'],
+        necklineType: 'vneck',
+        garmentCropTop: 0.22,
+        garmentCropBottom: 0.82,
+        drapeColor: '#222225',
+        note: 'Minimalist collarless biker silhouette with brushed champagne hardware.',
+        img: 'https://images.unsplash.com/photo-1551028719-00167b16eac5?auto=format&fit=crop&w=700&q=80'
+      },
+      {
+        id: 'column-satin-midi-skirt',
+        name: 'Aurelia Bias-Cut Satin Skirt',
+        category: 'Bottoms',
+        fabric: 'Heavyweight Acetate Satin',
+        price: 3790,
+        mrp: 4690,
+        rating: 4.8,
+        reviews: 167,
+        badge: 'Versatile',
+        colors: ['#C5A059', '#18181B', '#52525B'],
+        necklineType: 'crew',
+        garmentCropTop: 0.34,
+        garmentCropBottom: 0.94,
+        drapeColor: '#B8944C',
+        note: 'Invisible elasticated waistband for smooth hip contouring.',
+        img: 'https://images.unsplash.com/photo-1583496661160-fb5886a0aaaa?auto=format&fit=crop&w=700&q=80'
+      },
+      {
+        id: 'florentine-structured-tote',
+        name: 'Florentine Calfskin Top-Handle Bag',
+        category: 'Accessories',
+        fabric: 'Full-Grain Pebbled Leather',
+        price: 6890,
+        mrp: 8490,
+        rating: 4.9,
+        reviews: 121,
+        badge: 'Icon',
+        colors: ['#78350F', '#111111', '#E7E5E4'],
+        necklineType: 'crew',
+        garmentCropTop: 0.15,
+        garmentCropBottom: 0.88,
+        drapeColor: '#6E3A1E',
+        note: 'Architectural silhouette with detachable crossbody strap and suede lining.',
+        img: 'https://images.unsplash.com/photo-1584917865442-de89df76afd3?auto=format&fit=crop&w=700&q=80'
+      },
+      {
+        id: 'capri-slingback-heels',
+        name: 'Capri Sculpted Slingback Pumps',
+        category: 'Accessories',
+        fabric: 'Nappa Leather · 65mm Heel',
+        price: 4890,
+        mrp: 5990,
+        rating: 4.7,
+        reviews: 88,
+        badge: 'Footwear',
+        colors: ['#E6CFA3', '#111111'],
+        necklineType: 'crew',
+        garmentCropTop: 0.18,
+        garmentCropBottom: 0.88,
+        drapeColor: '#D9BF91',
+        note: 'Pointed toe with cushioned memory-foam footbed for all-evening wear.',
+        img: 'https://images.unsplash.com/photo-1543163521-1bf539c55dd2?auto=format&fit=crop&w=700&q=80'
+      },
+      {
+        id: 'monaco-silk-loungeset',
+        name: 'Monaco Piped Pajama Co-ord Set',
+        category: 'Sets',
+        fabric: '19-Momme Pure Silk',
+        price: 6290,
+        mrp: 7800,
+        rating: 4.9,
+        reviews: 146,
+        badge: 'Gift Edit',
+        colors: ['#1E293B', '#FAF8F5'],
+        necklineType: 'vneck',
+        garmentCropTop: 0.24,
+        garmentCropBottom: 0.92,
+        drapeColor: '#263447',
+        note: 'Relaxed camp-collar shirt and drawstring trousers with contrast piping.',
+        img: 'https://images.unsplash.com/photo-1525507119028-ed4c629a60a3?auto=format&fit=crop&w=700&q=80'
+      }
+    ];
+
+    const SAMPLE_PORTRAIT_URL = 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=700&q=80';
+
+    const state = {
+      user: { name: 'Guest', email: '' },
+      activeCategory: 'All',
+      wishlist: [],
+      cart: [],
+      currentProduct: PRODUCTS[0],
+      recommendedSize: 'M',
+      portraitImg: null,
+      garmentImg: null,
+      extractedGarmentCanvas: null,
+      aiResultImg: null,
+      aiResultUrl: null,
+      uploadedPhotoDataUrl: null,
+      compareOriginal: false,
+      overlay: {
+        widthScale: 1.0,
+        lengthScale: 1.0,
+        offsetY: 0,
+        offsetX: 0,
+        lighting: 0.96
+      }
+    };
+
+    const MASCOT_LINES = {
+      fit: 'Enter your chest, waist, and hip inches in Step 1—your measurements calibrate both size and torso drape width.',
+      photo: 'Upload a clear portrait in Step 3. Our compositor locks your face & hair on top while removing the catalog background.',
+      poke: 'Fashion tip: structured blazers balance wider hips, while bias-cut midis skim naturally.'
+    };
+
+    /* =====================================================================
+       TOAST & CURTAIN HELPERS
+       ===================================================================== */
+    function showToast(title, msg) {
+      const container = document.getElementById('toast-container');
+      const el = document.createElement('div');
+      el.className = 'toast-item';
+      el.innerHTML = `<div class="toast-title">${title}</div><div class="toast-msg">${msg}</div>`;
+      container.appendChild(el);
+      setTimeout(() => el.remove(), 3200);
+    }
+
+    function runCurtainTransition(callback) {
+      const curtain = document.getElementById('curtain-overlay');
+      curtain.classList.add('active');
+      setTimeout(() => {
+        if (typeof callback === 'function') callback();
+      }, 450);
+      setTimeout(() => {
+        curtain.classList.remove('active');
+      }, 950);
+    }
+
+    /* =====================================================================
+       AUTH & MASCOT FLOW
+       ===================================================================== */
+    function switchAuthTab(mode) {
+      const tabs = document.getElementById('auth-tabs');
+      const loginBtn = document.getElementById('tab-login');
+      const regBtn = document.getElementById('tab-register');
+      const nameField = document.getElementById('register-name-field');
+      const submitBtn = document.getElementById('auth-submit-btn');
+
+      if (mode === 'register') {
+        tabs.classList.add('register-mode');
+        regBtn.classList.add('active');
+        loginBtn.classList.remove('active');
+        nameField.classList.remove('hidden');
+        submitBtn.textContent = 'Create Account & Enter';
+      } else {
+        tabs.classList.remove('register-mode');
+        loginBtn.classList.add('active');
+        regBtn.classList.remove('active');
+        nameField.classList.add('hidden');
+        submitBtn.textContent = 'Enter Atelier';
+      }
+    }
+
+    function togglePasswordVisibility() {
+      const input = document.getElementById('auth-password');
+      const btn = input.nextElementSibling;
+      if (input.type === 'password') {
+        input.type = 'text';
+        btn.textContent = 'Hide';
+      } else {
+        input.type = 'password';
+        btn.textContent = 'Show';
+      }
+    }
+
+    function handleAuthSubmit(e) {
+      e.preventDefault();
+      const email = document.getElementById('auth-email').value.trim();
+      const nameInput = document.getElementById('auth-name').value.trim();
+      const derivedName = nameInput || email.split('@')[0] || 'Stylist';
+      state.user = { name: derivedName, email };
+      syncUserChip();
+      goToMascotScene();
+    }
+
+    function enterAsGuest() {
+      state.user = { name: 'Guest', email: '' };
+      syncUserChip();
+      goToMascotScene();
+    }
+
+    function syncUserChip() {
+      const display = state.user.name.charAt(0).toUpperCase() + state.user.name.slice(1);
+      document.getElementById('user-display-name').textContent = display;
+      document.getElementById('user-avatar').textContent = display.charAt(0).toUpperCase();
+    }
+
+    function goToMascotScene() {
+      runCurtainTransition(() => {
+        document.getElementById('auth-gate').classList.add('hidden');
+        document.getElementById('toy-scene').classList.remove('hidden');
+      });
+    }
+
+    function setMascotLine(key) {
+      document.getElementById('toy-dialogue-text').textContent = MASCOT_LINES[key] || MASCOT_LINES.poke;
+      pokeMascot(false);
+    }
+
+    function pokeMascot(updateText = true) {
+      const fig = document.getElementById('mascot-figure');
+      fig.classList.remove('excited');
+      void fig.offsetWidth;
+      fig.classList.add('excited');
+      if (updateText) {
+        document.getElementById('toy-dialogue-text').textContent = MASCOT_LINES.poke;
+      }
+    }
+
+    function enterHomepageFromToy() {
+      runCurtainTransition(() => {
+        document.getElementById('toy-scene').classList.add('hidden');
+        document.getElementById('main-app').classList.remove('hidden');
+        renderCatalog();
+      });
+    }
+
+    function skipToHomepage() {
+      enterHomepageFromToy();
+    }
+
+    /* =====================================================================
+       CATALOG, SORTING, WISHLIST & BAG
+       ===================================================================== */
+    function selectCategory(cat) {
+      state.activeCategory = cat;
+      document.querySelectorAll('.cat-pill[data-cat]').forEach((btn) => {
+        btn.classList.toggle('active', btn.dataset.cat === cat);
+      });
+      renderCatalog();
+    }
+
+    function renderCatalog() {
+      const query = (document.getElementById('search-input')?.value || '').trim().toLowerCase();
+      const sortBy = document.getElementById('sort-select')?.value || 'featured';
+      const grid = document.getElementById('product-grid');
+
+      let filtered = PRODUCTS.filter((item) => {
+        const matchesCat = state.activeCategory === 'All' || item.category === state.activeCategory;
+        const matchesQuery =
+          !query ||
+          item.name.toLowerCase().includes(query) ||
+          item.category.toLowerCase().includes(query) ||
+          item.fabric.toLowerCase().includes(query);
+        return matchesCat && matchesQuery;
+      });
+
+      if (sortBy === 'price-asc') {
+        filtered = [...filtered].sort((a, b) => a.price - b.price);
+      } else if (sortBy === 'price-desc') {
+        filtered = [...filtered].sort((a, b) => b.price - a.price);
+      } else if (sortBy === 'rating') {
+        filtered = [...filtered].sort((a, b) => b.rating - a.rating || b.reviews - a.reviews);
+      } else if (sortBy === 'discount') {
+        filtered = [...filtered].sort((a, b) => (b.mrp - b.price) / b.mrp - (a.mrp - a.price) / a.mrp);
+      }
+
+      document.getElementById('result-count-label').textContent =
+        `Showing ${filtered.length} ${filtered.length === 1 ? 'product' : 'products'}`;
+
+      if (!filtered.length) {
+        grid.innerHTML = `
+          <div style="grid-column: 1 / -1; text-align:center; padding: 48px 20px; background:#FFF; border-radius:22px; border:1px solid var(--border);">
+            <h3 style="font-size:1.6rem; margin-bottom:6px;">No matching pieces found</h3>
+            <p style="font-size:0.84rem; color:var(--muted); margin-bottom:16px;">Try clearing your search or switching back to all categories.</p>
+            <button type="button" class="cat-pill active" onclick="document.getElementById('search-input').value=''; selectCategory('All');">Reset Filters</button>
+          </div>
+        `;
+        return;
+      }
+
+      grid.innerHTML = filtered.map((item) => {
+        const isSaved = state.wishlist.includes(item.id);
+        const discountPct = Math.round(((item.mrp - item.price) / item.mrp) * 100);
+        const swatchesHtml = item.colors
+          .map((hex) => `<span class="swatch-dot" style="background:${hex};" title="Available shade"></span>`)
+          .join('');
+
+        return `
+          <article class="product-card">
+            <div class="product-media">
+              <img src="${item.img}" alt="${item.name}" loading="lazy" onclick="openStudioWithProduct('${item.id}')" />
+              <span class="product-badge">${item.badge}</span>
+              <button
+                type="button"
+                class="card-wish-btn ${isSaved ? 'saved' : ''}"
+                onclick="toggleWishlistItem('${item.id}')"
+                aria-label="Save ${item.name} to wishlist"
+                title="${isSaved ? 'Remove from Wishlist' : 'Save to Wishlist'}"
+              >${isSaved ? '♥' : '♡'}</button>
+            </div>
+            <div class="product-info">
+              <div>
+                <div class="product-meta-top">
+                  <span>${item.category} · ${item.fabric}</span>
+                  <span class="rating-pill">★ ${item.rating} (${item.reviews})</span>
+                </div>
+                <h3 class="product-name" onclick="openStudioWithProduct('${item.id}')">${item.name}</h3>
+                <div class="price-row">
+                  <span class="product-price">₹${item.price.toLocaleString('en-IN')}</span>
+                  <span class="product-mrp">₹${item.mrp.toLocaleString('en-IN')}</span>
+                  <span class="product-off">${discountPct}% OFF</span>
+                </div>
+                <div class="swatch-row">${swatchesHtml}</div>
+              </div>
+              <div class="card-cta-row">
+                ${item.category === 'Dresses' ? `
+                  <button type="button" class="choose-dress-btn" onclick="openStudioWithProduct('${item.id}')">
+                    Fit Check &amp; Try-On
+                  </button>` : ''}
+                <button type="button" class="quick-bag-btn" onclick="addToBag('${item.id}', 'M')" title="Quick Add Size M">
+                  + Bag
+                </button>
+              </div>
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    function toggleWishlistItem(productId) {
+      const idx = state.wishlist.indexOf(productId);
+      const item = PRODUCTS.find((p) => p.id === productId);
+      if (idx === -1) {
+        state.wishlist.push(productId);
+        showToast('Saved to Wishlist', item?.name || 'Garment');
+      } else {
+        state.wishlist.splice(idx, 1);
+        showToast('Removed from Wishlist', item?.name || 'Garment');
+      }
+      updateBadges();
+      renderCatalog();
+      renderWishlistDrawer();
+    }
+
+    function addCurrentDressToBag() {
+      addToBag(state.currentProduct.id, state.recommendedSize);
+    }
+
+    function addToBag(productId, size = 'M') {
+      const existing = state.cart.find((c) => c.id === productId && c.size === size);
+      if (existing) {
+        existing.qty += 1;
+      } else {
+        state.cart.push({ id: productId, size, qty: 1 });
+      }
+      const item = PRODUCTS.find((p) => p.id === productId);
+      showToast('Added to Bag', `${item.name} (Size ${size})`);
+      updateBadges();
+      renderCartDrawer();
+    }
+
+    function changeCartQty(index, delta) {
+      const entry = state.cart[index];
+      if (!entry) return;
+      entry.qty += delta;
+      if (entry.qty <= 0) {
+        state.cart.splice(index, 1);
+      }
+      updateBadges();
+      renderCartDrawer();
+    }
+
+    function updateBadges() {
+      document.getElementById('wishlist-count').textContent = state.wishlist.length;
+      const totalQty = state.cart.reduce((sum, entry) => sum + entry.qty, 0);
+      document.getElementById('cart-count').textContent = totalQty;
+    }
+
+    function toggleDrawer(type, show) {
+      const backdrop = document.getElementById('drawer-backdrop');
+      const wishDrawer = document.getElementById('wishlist-drawer');
+      const cartDrawer = document.getElementById('cart-drawer');
+
+      if (!show) {
+        backdrop.classList.add('hidden');
+        wishDrawer.classList.add('hidden');
+        cartDrawer.classList.add('hidden');
+        return;
+      }
+
+      renderWishlistDrawer();
+      renderCartDrawer();
+      backdrop.classList.remove('hidden');
+      wishDrawer.classList.toggle('hidden', type !== 'wishlist');
+      cartDrawer.classList.toggle('hidden', type !== 'cart');
+    }
+
+    function handleBackdropDrawerClick(e) {
+      if (e.target.id === 'drawer-backdrop') toggleDrawer('cart', false);
+    }
+
+    function renderWishlistDrawer() {
+      const container = document.getElementById('wishlist-items');
+      if (!state.wishlist.length) {
+        container.innerHTML = `<p style="font-size:0.84rem; color:var(--muted);">No saved pieces yet. Tap the heart on any item to save it.</p>`;
+        return;
+      }
+      container.innerHTML = state.wishlist.map((id) => {
+        const p = PRODUCTS.find((item) => item.id === id);
+        return `
+          <div style="display:flex; gap:12px; align-items:center; background:#FFF; padding:10px; border-radius:14px; border:1px solid var(--border);">
+            <img src="${p.img}" alt="${p.name}" style="width:54px; height:72px; object-fit:cover; border-radius:10px;" />
+            <div style="flex:1;">
+              <div style="font-weight:700; font-size:0.84rem;">${p.name}</div>
+              <div style="font-size:0.78rem; color:var(--muted);">₹${p.price.toLocaleString('en-IN')}</div>
+            </div>
+            <button type="button" class="cat-pill" onclick="openStudioWithProduct('${p.id}'); toggleDrawer('wishlist', false);">Try</button>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderCartDrawer() {
+      const container = document.getElementById('cart-items');
+      const progressEl = document.getElementById('shipping-progress');
+      let subtotal = 0;
+
+      if (!state.cart.length) {
+        container.innerHTML = `<p style="font-size:0.84rem; color:var(--muted);">Your shopping bag is empty.</p>`;
+        document.getElementById('cart-subtotal').textContent = '₹0';
+        progressEl.textContent = 'Add ₹4,999+ for complimentary express shipping.';
+        return;
+      }
+
+      container.innerHTML = state.cart.map((entry, idx) => {
+        const p = PRODUCTS.find((item) => item.id === entry.id);
+        const lineTotal = p.price * entry.qty;
+        subtotal += lineTotal;
+        return `
+          <div style="display:flex; gap:12px; align-items:center; background:#FFF; padding:10px; border-radius:14px; border:1px solid var(--border);">
+            <img src="${p.img}" alt="${p.name}" style="width:54px; height:72px; object-fit:cover; border-radius:10px;" />
+            <div style="flex:1;">
+              <div style="font-weight:700; font-size:0.84rem;">${p.name}</div>
+              <div style="font-size:0.72rem; color:var(--muted);">Size ${entry.size}</div>
+              <div style="font-weight:700; font-size:0.8rem; margin-top:2px;">₹${lineTotal.toLocaleString('en-IN')}</div>
+              <div class="qty-stepper">
+                <button type="button" onclick="changeCartQty(${idx}, -1)" aria-label="Decrease quantity">−</button>
+                <span>${entry.qty}</span>
+                <button type="button" onclick="changeCartQty(${idx}, 1)" aria-label="Increase quantity">+</button>
+              </div>
+            </div>
+            <button type="button" style="color:var(--muted); font-size:0.8rem; padding:4px;" onclick="removeCartItem(${idx})" aria-label="Remove item">✕</button>
+          </div>
+        `;
+      }).join('');
+
+      document.getElementById('cart-subtotal').textContent = `₹${subtotal.toLocaleString('en-IN')}`;
+      if (subtotal >= 4999) {
+        progressEl.textContent = '✓ Unlocked: Complimentary Express Delivery';
+      } else {
+        const diff = 4999 - subtotal;
+        progressEl.textContent = `Add ₹${diff.toLocaleString('en-IN')} more for complimentary express delivery.`;
+      }
+    }
+
+    function removeCartItem(index) {
+      state.cart.splice(index, 1);
+      updateBadges();
+      renderCartDrawer();
+    }
+
+    function checkoutDemo() {
+      if (!state.cart.length) {
+        showToast('Bag Empty', 'Add a garment before checking out.');
+        return;
+      }
+      toggleDrawer('cart', false);
+      renderCheckoutSummary();
+      document.getElementById('sm-checkout-view').classList.remove('hidden');
+      document.getElementById('sm-confirm-view').classList.add('hidden');
+      document.getElementById('sm-orders-view').classList.add('hidden');
+      document.getElementById('sm-flow-modal').classList.remove('hidden');
+      document.body.style.overflow = 'hidden';
+    }
+
+    /* =====================================================================
+       3-STEP STUDIO & REALISTIC FACE-LOCKED PHOTO DRESS-UP ENGINE
+       ===================================================================== */
+    function openStudioWithProduct(productId) {
+      const product = PRODUCTS.find((p) => p.id === productId) || PRODUCTS[0];
+      // Fit Check and AI try-on are available only for dresses, never accessories.
+      if (product.category !== 'Dresses') {
+        showToast('Fit Check unavailable', 'Fit Check and virtual try-on are available for dresses only.');
+        return;
+      }
+      state.currentProduct = product;
+      state.extractedGarmentCanvas = null;
+      state.aiResultImg = null;
+      state.aiResultUrl = null;
+
+      document.getElementById('studio-dress-img').src = product.img;
+      document.getElementById('studio-dress-name').textContent = product.name;
+      document.getElementById('studio-dress-price').textContent = `₹${product.price.toLocaleString('en-IN')}`;
+      document.getElementById('studio-dress-note').textContent = `${product.fabric} — ${product.note}`;
+
+      const gImg = new Image();
+      gImg.crossOrigin = 'anonymous';
+      gImg.onload = () => {
+        state.garmentImg = gImg;
+        state.extractedGarmentCanvas = extractCleanGarment(gImg, product);
+        renderDressupCanvas();
+      };
+      gImg.onerror = () => {
+        state.garmentImg = null;
+        state.extractedGarmentCanvas = buildProceduralGarmentFallback(product);
+        renderDressupCanvas();
+      };
+      gImg.src = product.img;
+
+      if (!state.portraitImg) {
+        loadPortraitFromUrl(SAMPLE_PORTRAIT_URL);
+      }
+
+      document.getElementById('studio-modal').classList.remove('hidden');
+      goToStudioStep(1);
+    }
+
+    function closeStudioModal() {
+      document.getElementById('studio-modal').classList.add('hidden');
+    }
+
+    function goToStudioStep(stepNum) {
+      [1, 2, 3].forEach((n) => {
+        document.getElementById(`studio-step-${n}`).classList.toggle('hidden', n !== stepNum);
+        const tab = document.getElementById(`step-tab-${n}`);
+        tab.classList.toggle('active', n === stepNum);
+        tab.classList.toggle('done', n < stepNum);
+      });
+      if (stepNum === 3) {
+        triggerScanAnimation();
+        renderDressupCanvas();
+      }
+    }
+
+    function computeFitVerdict() {
+      const chest = parseFloat(document.getElementById('meas-chest').value) || 35;
+      const waist = parseFloat(document.getElementById('meas-waist').value) || 28;
+      const hips = parseFloat(document.getElementById('meas-hips').value) || 38;
+
+      const maxMetric = Math.max(chest, waist + 6, hips - 2);
+      let size = 'M';
+      let verdictType = 'good-fit';
+      let heading = 'Size M — Balanced Drape';
+      let detail = 'Your chest, waist, and hip measurements align cleanly with our Medium block for a natural drape.';
+
+      if (maxMetric <= 35) {
+        size = 'S';
+        heading = 'Size S — Tailored Fit';
+        detail = 'Size S provides a close, structured fit through the torso with comfortable ease.';
+      } else if (maxMetric <= 38.5) {
+        size = 'M';
+        heading = 'Size M — Balanced Drape';
+        detail = 'Your proportions sit right in the sweet spot for Size M with effortless movement.';
+      } else if (maxMetric <= 42) {
+        size = 'L';
+        verdictType = 'adjust-fit';
+        heading = 'Size L — Relaxed Comfort';
+        detail = 'We recommend Size L for extra ease across the waist and hip line without pulling.';
+      } else {
+        size = 'XL';
+        verdictType = 'adjust-fit';
+        heading = 'Size XL — Generous Ease';
+        detail = 'Size XL gives optimal room across the chest and hips; consider light waist tailoring if desired.';
+      }
+
+      // Calibrate initial torso width slider smoothly to user's chest measurement
+      const calibratedWidth = Math.min(130, Math.max(82, Math.round((chest / 35) * 100)));
+      state.overlay.widthScale = calibratedWidth / 100;
+      const widthSlider = document.getElementById('dress-width');
+      if (widthSlider) {
+        widthSlider.value = calibratedWidth;
+        document.getElementById('width-val').textContent = `${calibratedWidth}%`;
+      }
+
+      state.recommendedSize = size;
+      const card = document.getElementById('verdict-card');
+      card.className = `verdict-card ${verdictType}`;
+      document.getElementById('verdict-badge').textContent = `Recommended: ${size}`;
+      document.getElementById('verdict-heading').textContent = heading;
+      document.getElementById('verdict-detail').textContent = detail;
+
+      goToStudioStep(2);
+    }
+
+    function loadPortraitFromUrl(url) {
+      const img = new Image();
+      img.crossOrigin = 'anonymous';
+      img.onload = () => {
+        state.portraitImg = img;
+        state.uploadedPhotoDataUrl = null;
+        state.aiResultImg = null;
+        state.aiResultUrl = null;
+        renderDressupCanvas();
+      };
+      img.src = url;
+    }
+
+    function useSamplePortrait() {
+      loadPortraitFromUrl(SAMPLE_PORTRAIT_URL);
+      triggerScanAnimation();
+      showToast('Portrait Loaded', 'Studio model portrait applied with face lock.');
+    }
+
+    function handleUserPhotoUpload(event) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        const img = new Image();
+        img.onload = () => {
+          state.portraitImg = img;
+          // Compress a copy for the AI API while keeping the full-resolution preview locally.
+          const maxSide = 1024;
+          const resizeRatio = Math.min(1, maxSide / Math.max(img.naturalWidth || img.width, img.naturalHeight || img.height));
+          const uploadCanvas = document.createElement('canvas');
+          uploadCanvas.width = Math.max(1, Math.round(img.width * resizeRatio));
+          uploadCanvas.height = Math.max(1, Math.round(img.height * resizeRatio));
+          uploadCanvas.getContext('2d').drawImage(img, 0, 0, uploadCanvas.width, uploadCanvas.height);
+          state.uploadedPhotoDataUrl = uploadCanvas.toDataURL('image/jpeg', 0.82);
+          state.aiResultImg = null;
+          state.aiResultUrl = null;
+          const aiStatus = document.getElementById('ai-tryon-status');
+          if (aiStatus) aiStatus.textContent = 'Photo loaded. Click “Generate AI Try-On” to create your look.';
+          // Auto-center & slightly widen garment for close-up shoulder/chest portraits
+          const isClosePortrait = img.height / img.width < 1.35;
+          const autoWidth = isClosePortrait ? 114 : 100;
+          state.overlay.widthScale = autoWidth / 100;
+          state.overlay.offsetY = 0;
+          state.overlay.offsetX = 0;
+          document.getElementById('dress-width').value = autoWidth;
+          document.getElementById('dress-y').value = 0;
+          document.getElementById('dress-x').value = 0;
+          document.getElementById('width-val').textContent = `${autoWidth}%`;
+          document.getElementById('y-val').textContent = '0px';
+          document.getElementById('x-val').textContent = '0px';
+
+          triggerScanAnimation();
+          renderDressupCanvas();
+          showToast('Face Locked & Draped', 'Your face remains untouched while the dress fits your shoulders.');
+        };
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    async function generateAITryOn() {
+      const button = document.getElementById('generate-ai-tryon-btn');
+      const status = document.getElementById('ai-tryon-status');
+      if (!state.currentProduct) {
+        showToast('Choose a dress', 'Select a product before generating a try-on.');
+        return;
+      }
+      if (!state.portraitImg) {
+        showToast('Upload a photo', 'Please upload a clear photo before generating your try-on.');
+        return;
+      }
+      if (!state.uploadedPhotoDataUrl) {
+        showToast('Upload your own photo', 'The sample model is for preview only. Upload a photo to use AI try-on.');
+        status.textContent = 'Please upload your own photo to generate an AI try-on.';
+        return;
+      }
+
+      button.disabled = true;
+      button.textContent = 'Generating AI Try-On…';
+      status.textContent = 'AI is fitting the selected garment. This may take a minute or two.';
+      triggerScanAnimation();
+      try {
+        const response = await fetch('/api/try-on', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            personImage: state.uploadedPhotoDataUrl,
+            garmentImageUrl: state.currentProduct.img,
+            garmentName: state.currentProduct.name,
+            garmentDescription: `${state.currentProduct.name}. ${state.currentProduct.fabric || ''}. ${state.currentProduct.note || ''}`,
+            category: state.currentProduct.category || 'Dresses'
+          })
+        });
+        const data = await response.json().catch(() => ({}));
+        if (!response.ok) throw new Error(data.error || 'AI try-on request failed.');
+        if (!data.imageUrl) throw new Error('The AI service did not return an image.');
+
+        const result = new Image();
+        result.crossOrigin = 'anonymous';
+        result.onload = () => {
+          state.aiResultImg = result;
+          state.aiResultUrl = data.imageUrl;
+          state.compareOriginal = false;
+          document.getElementById('canvas-status-badge').textContent = '✦ AI Try-On Result';
+          renderDressupCanvas();
+          status.textContent = 'Your AI try-on is ready. Use “Hold to Compare Original” or save the result.';
+          showToast('AI Try-On Ready', 'Review the generated look. AI results are an approximation, not a fit guarantee.');
+          button.disabled = false;
+          button.textContent = '✦ Regenerate AI Try-On';
+        };
+        result.onerror = () => { throw new Error('The generated image could not be displayed. Please try again.'); };
+        result.src = data.imageUrl;
+      } catch (error) {
+        console.error('AI try-on error:', error);
+        status.textContent = error.message || 'Could not generate the try-on. Check the backend setup and try again.';
+        showToast('AI Try-On Failed', error.message || 'Check the backend setup and try again.');
+        button.disabled = false;
+        button.textContent = '✦ Generate AI Try-On';
+      }
+    }
+
+    function updateOverlayControls() {
+      const widthPct = parseInt(document.getElementById('dress-width').value, 10);
+      const scalePct = parseInt(document.getElementById('dress-scale').value, 10);
+      const offsetY = parseInt(document.getElementById('dress-y').value, 10);
+      const offsetX = parseInt(document.getElementById('dress-x').value, 10);
+      const lightingPct = parseInt(document.getElementById('dress-lighting').value, 10);
+
+      state.overlay.widthScale = widthPct / 100;
+      state.overlay.scale = scalePct / 100;
+      state.overlay.offsetY = offsetY;
+      state.overlay.offsetX = offsetX;
+      state.overlay.lighting = lightingPct / 100;
+
+      document.getElementById('width-val').textContent = `${widthPct}%`;
+      document.getElementById('scale-val').textContent = `${scalePct}%`;
+      document.getElementById('y-val').textContent = `${offsetY}px`;
+      document.getElementById('x-val').textContent = `${offsetX}px`;
+      document.getElementById('lighting-val').textContent = `${lightingPct}%`;
+
+      renderDressupCanvas();
+    }
+
+    function setCompareOriginal(showOriginal) {
+      state.compareOriginal = showOriginal;
+      const badge = document.getElementById('canvas-status-badge');
+      badge.textContent = showOriginal ? 'Original Unedited Photo' : (state.aiResultImg ? '✦ AI Try-On Result' : '✦ Face Locked · Drape Preview');
+      renderDressupCanvas();
+    }
+
+    function triggerScanAnimation() {
+      const beam = document.getElementById('scan-beam');
+      beam.classList.remove('hidden');
+      setTimeout(() => beam.classList.add('hidden'), 1400);
+    }
+
+    /* =====================================================================
+       SMART GARMENT EXTRACTION (REMOVES MODEL HEAD & STUDIO BACKGROUND)
+       ===================================================================== */
+    function extractCleanGarment(img, product) {
+      try {
+        const cropTopRatio = product.garmentCropTop ?? 0.24;
+        const cropBottomRatio = product.garmentCropBottom ?? 0.94;
+        const srcX = 0;
+        const srcY = Math.round(img.height * cropTopRatio);
+        const srcW = img.width;
+        const srcH = Math.max(40, Math.round(img.height * (cropBottomRatio - cropTopRatio)));
+
+        const outW = 420;
+        const outH = Math.round(outW * (srcH / srcW));
+        const off = document.createElement('canvas');
+        off.width = outW;
+        off.height = outH;
+        const ctx = off.getContext('2d');
+
+        ctx.drawImage(img, srcX, srcY, srcW, srcH, 0, 0, outW, outH);
+        const imgData = ctx.getImageData(0, 0, outW, outH);
+        const data = imgData.data;
+
+        // Sample outer border pixels to estimate catalog background color
+        let bgR = 0, bgG = 0, bgB = 0, count = 0;
+        for (let y = 0; y < outH; y += 3) {
+          for (const x of [2, 6, outW - 3, outW - 7]) {
+            const idx = (y * outW + x) * 4;
+            bgR += data[idx];
+            bgG += data[idx + 1];
+            bgB += data[idx + 2];
+            count++;
+          }
+        }
+        bgR /= count;
+        bgG /= count;
+        bgB /= count;
+
+        // Parse primary garment hue to protect rich fabric pixels from background keying
+        const hex = (product.drapeColor || '#C5A059').replace('#', '');
+        const gR = parseInt(hex.substring(0, 2), 16);
+        const gG = parseInt(hex.substring(2, 4), 16);
+        const gB = parseInt(hex.substring(4, 6), 16);
+
+        let minX = outW, maxX = 0, minY = outH, maxY = 0;
+
+        for (let y = 0; y < outH; y++) {
+          const ny = y / outH;
+          for (let x = 0; x < outW; x++) {
+            const nx = (x / outW) * 2 - 1; // -1 to +1 centered
+            const idx = (y * outW + x) * 4;
+            const r = data[idx];
+            const g = data[idx + 1];
+            const b = data[idx + 2];
+
+            // Anatomical dress/garment envelope (shoulders -> waist -> flared skirt)
+            const shoulderHalfW = 0.42;
+            const waistHalfW = 0.34;
+            const hemHalfW = 0.72;
+            const envelopeHalfW =
+              ny < 0.35
+                ? shoulderHalfW - (ny / 0.35) * (shoulderHalfW - waistHalfW)
+                : waistHalfW + ((ny - 0.35) / 0.65) * (hemHalfW - waistHalfW);
+
+            const absNx = Math.abs(nx);
+            if (absNx > envelopeHalfW + 0.16) {
+              data[idx + 3] = 0;
+              continue;
+            }
+
+            // Distance to sampled studio background vs garment target tone
+            const distBg = Math.hypot(r - bgR, g - bgG, b - bgB);
+            const distGarment = Math.hypot(r - gR, g - gG, b - gB);
+
+            // Softly key out studio backdrop while keeping the garment crisp
+            let alpha = 255;
+            if (distBg < 54 && distGarment > 55) {
+              alpha = Math.max(0, Math.min(255, ((distBg - 24) / 30) * 255));
+            }
+
+            // Feather horizontal envelope edges for seamless body integration
+            if (absNx > envelopeHalfW - 0.06) {
+              const edgeFade = 1 - (absNx - (envelopeHalfW - 0.06)) / 0.22;
+              alpha *= Math.max(0, Math.min(1, edgeFade));
+            }
+
+            // Carve realistic neckline scoop at the top center so throat/collarbone show naturally
+            const scoopDepth = product.necklineType === 'sweetheart' ? 0.14 : product.necklineType === 'vneck' ? 0.16 : 0.08;
+            const scoopRadiusX = 0.24;
+            if (absNx < scoopRadiusX && ny < scoopDepth) {
+              const normDist = Math.hypot(absNx / scoopRadiusX, ny / scoopDepth);
+              if (normDist < 1) {
+                alpha *= Math.pow(normDist, 2.2);
+              }
+            }
+
+            // Gentle bottom hem feathering
+            if (ny > 0.90) {
+              alpha *= Math.max(0, (1 - ny) / 0.10);
+            }
+
+            data[idx + 3] = Math.round(alpha);
+
+            if (alpha > 45) {
+              if (x < minX) minX = x;
+              if (x > maxX) maxX = x;
+              if (y < minY) minY = y;
+              if (y > maxY) maxY = y;
+            }
+          }
+        }
+
+        ctx.putImageData(imgData, 0, 0);
+
+        // Trim transparent outer margins so garment scales cleanly onto shoulders
+        if (maxX > minX + 20 && maxY > minY + 20) {
+          const trimW = maxX - minX;
+          const trimH = maxY - minY;
+          const trimmed = document.createElement('canvas');
+          trimmed.width = trimW;
+          trimmed.height = trimH;
+          trimmed.getContext('2d').drawImage(off, minX, minY, trimW, trimH, 0, 0, trimW, trimH);
+          return trimmed;
+        }
+
+        return off;
+      } catch (err) {
+        return buildProceduralGarmentFallback(product);
+      }
+    }
+
+    function buildProceduralGarmentFallback(product) {
+      const c = document.createElement('canvas');
+      c.width = 360;
+      c.height = 480;
+      const ctx = c.getContext('2d');
+      const color = product.drapeColor || '#C5A059';
+
+      const grad = ctx.createLinearGradient(0, 0, 360, 480);
+      grad.addColorStop(0, color);
+      grad.addColorStop(0.5, '#111111');
+      grad.addColorStop(1, color);
+
+      ctx.fillStyle = grad;
+      ctx.beginPath();
+      ctx.moveTo(95, 24);
+      ctx.quadraticCurveTo(180, 68, 265, 24);
+      ctx.lineTo(295, 95);
+      ctx.lineTo(245, 195);
+      ctx.lineTo(325, 465);
+      ctx.lineTo(35, 465);
+      ctx.lineTo(115, 195);
+      ctx.lineTo(65, 95);
+      ctx.closePath();
+      ctx.fill();
+      return c;
+    }
+
+    /* =====================================================================
+       FACE-PRESERVING REALISTIC BODY COMPOSITOR
+       ===================================================================== */
+    function renderDressupCanvas() {
+      const canvas = document.getElementById('dressup-canvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      const w = canvas.width;
+      const h = canvas.height;
+
+      ctx.clearRect(0, 0, w, h);
+      ctx.fillStyle = '#181715';
+      ctx.fillRect(0, 0, w, h);
+
+      // Compute portrait cover-fit rectangle
+      let pRect = { x: 0, y: 0, w, h };
+      if (state.portraitImg) {
+        const pRatio = state.portraitImg.width / state.portraitImg.height;
+        const cRatio = w / h;
+        if (pRatio > cRatio) {
+          pRect.w = h * pRatio;
+          pRect.x = (w - pRect.w) / 2;
+        } else {
+          pRect.h = w / pRatio;
+          pRect.y = (h - pRect.h) / 2;
+        }
+        // Layer 1: Full untouched user portrait & background
+        ctx.drawImage(state.portraitImg, pRect.x, pRect.y, pRect.w, pRect.h);
+      }
+
+      if (state.compareOriginal) return;
+
+      // Prefer the real AI-generated try-on image when available.
+      if (state.aiResultImg) {
+        const ai = state.aiResultImg;
+        const ratio = ai.width / ai.height;
+        let dx = 0, dy = 0, dw = w, dh = h;
+        if (ratio > w / h) { dh = h; dw = h * ratio; dx = (w - dw) / 2; }
+        else { dw = w; dh = w / ratio; dy = (h - dh) / 2; }
+        ctx.drawImage(ai, dx, dy, dw, dh);
+        return;
+      }
+
+      // Determine portrait framing (close-up headshot vs three-quarter/full body)
+      const isCloseUp = state.portraitImg ? state.portraitImg.height / state.portraitImg.width < 1.38 : false;
+      const necklineY = (isCloseUp ? h * 0.56 : h * 0.34) + state.overlay.offsetY;
+      const centerX = w / 2 + state.overlay.offsetX;
+
+      const garmentSource = state.extractedGarmentCanvas || state.garmentImg;
+      if (garmentSource) {
+        const baseW = (isCloseUp ? w * 0.86 : w * 0.68) * state.overlay.widthScale;
+        const aspect = garmentSource.height / garmentSource.width;
+        const drawW = baseW;
+        const drawH = Math.min(h * 0.82, baseW * aspect * state.overlay.scale);
+        const drawX = centerX - drawW / 2;
+        const drawY = necklineY;
+
+        ctx.save();
+
+        // Layer 2: Soft contact shadow cast onto chest/torso below neckline
+        ctx.shadowColor = 'rgba(0, 0, 0, 0.42)';
+        ctx.shadowBlur = 22;
+        ctx.shadowOffsetY = 8;
+        ctx.globalAlpha = state.overlay.lighting;
+        ctx.drawImage(garmentSource, drawX, drawY, drawW, drawH);
+
+        // Layer 3: Subtle cylindrical torso shading (3D volume wrap across chest & waist)
+        ctx.shadowColor = 'transparent';
+        ctx.globalCompositeOperation = 'multiply';
+        const bodyShade = ctx.createLinearGradient(drawX, drawY, drawX + drawW, drawY);
+        bodyShade.addColorStop(0, 'rgba(195, 185, 175, 0.45)');
+        bodyShade.addColorStop(0.28, 'rgba(255, 255, 255, 0.05)');
+        bodyShade.addColorStop(0.5, 'rgba(255, 255, 255, 0.0)');
+        bodyShade.addColorStop(0.72, 'rgba(255, 255, 255, 0.05)');
+        bodyShade.addColorStop(1, 'rgba(195, 185, 175, 0.45)');
+        ctx.fillStyle = bodyShade;
+        ctx.fillRect(drawX, drawY, drawW, drawH);
+
+        ctx.restore();
+      }
+
+      // Layer 4: Re-composite the user's face, hair & chin zone cleanly on top
+      // so the dress NEVER overlaps or alters the user's facial features.
+      if (state.portraitImg) {
+        const faceCutY = Math.max(h * 0.25, necklineY + 12);
+        const featherBand = 34;
+
+        const faceLayer = document.createElement('canvas');
+        faceLayer.width = w;
+        faceLayer.height = h;
+        const fCtx = faceLayer.getContext('2d');
+
+        fCtx.drawImage(state.portraitImg, pRect.x, pRect.y, pRect.w, pRect.h);
+
+        // Apply vertical alpha-fade mask below the chin/neck transition
+        fCtx.globalCompositeOperation = 'destination-in';
+        const maskGrad = fCtx.createLinearGradient(0, faceCutY - featherBand, 0, faceCutY + 6);
+        maskGrad.addColorStop(0, 'rgba(0,0,0,1)');
+        maskGrad.addColorStop(0.65, 'rgba(0,0,0,0.92)');
+        maskGrad.addColorStop(1, 'rgba(0,0,0,0)');
+        fCtx.fillStyle = maskGrad;
+        fCtx.fillRect(0, 0, w, faceCutY + 8);
+
+        ctx.drawImage(faceLayer, 0, 0);
+      }
+    }
+
+    async function celebrateLook() {
+      const panel = document.querySelector('.studio-modal-panel');
+      const colors = ['#C5A059', '#E6CFA3', '#111111', '#F59E0B', '#10B981'];
+      for (let i = 0; i < 24; i++) {
+        const piece = document.createElement('span');
+        piece.className = 'confetti-piece';
+        piece.style.left = `${Math.random() * 94 + 3}%`;
+        piece.style.background = colors[i % colors.length];
+        piece.style.animationDelay = `${Math.random() * 0.35}s`;
+        panel.appendChild(piece);
+        setTimeout(() => piece.remove(), 2100);
+      }
+
+      // Download the actual AI result when available; otherwise save the local preview.
+      try {
+        if (state.aiResultUrl) {
+          const response = await fetch(state.aiResultUrl);
+          if (!response.ok) throw new Error('Download failed');
+          const blob = await response.blob();
+          const objectUrl = URL.createObjectURL(blob);
+          const link = document.createElement('a');
+          link.download = `StyleMate-${state.currentProduct.id}-AI-TryOn.png`;
+          link.href = objectUrl;
+          link.click();
+          setTimeout(() => URL.revokeObjectURL(objectUrl), 1500);
+        } else {
+          const canvas = document.getElementById('dressup-canvas');
+          const link = document.createElement('a');
+          link.download = `StyleMate-${state.currentProduct.id}-preview.png`;
+          link.href = canvas.toDataURL('image/png');
+          link.click();
+        }
+      } catch (e) {
+        showToast('Download blocked', 'The browser could not download the image. You can open the AI result in a new tab.');
+        if (state.aiResultUrl) window.open(state.aiResultUrl, '_blank', 'noopener');
+      }
+
+      showToast('Look Saved', state.aiResultUrl ? 'Your AI-generated try-on is ready to review and download.' : 'Saved the current visual preview. Generate an AI try-on for a realistic result.');
+    }
+
+
+
+    /* =====================================================================
+       ADDED DEMO CHECKOUT, ORDER HISTORY, TRACKING AND FEEDBACK
+       ===================================================================== */
+    let smCurrentOrderId = null;
+    let smCurrentRating = 5;
+    const SM_ORDERS_KEY = 'stylemate_demo_orders_v1';
+    const SM_REVIEWS_KEY = 'stylemate_demo_reviews_v1';
+
+    function smReadStore(key) {
+      try { const value = JSON.parse(localStorage.getItem(key) || '[]'); return Array.isArray(value) ? value : []; }
+      catch (_) { return []; }
+    }
+    function smWriteStore(key, value) {
+      try { localStorage.setItem(key, JSON.stringify(value)); return true; }
+      catch (_) { showToast('Storage unavailable', 'Your browser could not save this demo data.'); return false; }
+    }
+    function smCurrency(value) { return `₹${Number(value || 0).toLocaleString('en-IN')}`; }
+    function smCartSnapshot() {
+      return state.cart.map(entry => {
+        const product = PRODUCTS.find(p => p.id === entry.id);
+        if (!product) return null;
+        return { id: product.id, name: product.name, price: product.price, image: product.img, size: entry.size, qty: entry.qty };
+      }).filter(Boolean);
+    }
+    function smOrderTotal(items) { return items.reduce((sum, item) => sum + item.price * item.qty, 0); }
+    function renderCheckoutSummary() {
+      const items = smCartSnapshot();
+      const subtotal = smOrderTotal(items);
+      const shipping = subtotal >= 4999 ? 0 : (subtotal ? 199 : 0);
+      document.getElementById('sm-checkout-summary').innerHTML = `
+        <h3 style="font-family:var(--serif);font-size:1.35rem;margin-bottom:8px;">Order summary</h3>
+        ${items.map(item => `<div class="sm-summary-line"><span>${item.name} · Size ${item.size} × ${item.qty}</span><strong>${smCurrency(item.price * item.qty)}</strong></div>`).join('')}
+        <div class="sm-summary-line"><span>Delivery</span><strong>${shipping ? smCurrency(shipping) : 'Complimentary'}</strong></div>
+        <div class="sm-summary-line total"><span>Total</span><span>${smCurrency(subtotal + shipping)}</span></div>`;
+    }
+    function closeSmFlow() {
+      document.getElementById('sm-flow-modal').classList.add('hidden');
+      document.body.style.overflow = '';
+    }
+    function smShowView(view) {
+      ['checkout','confirm','orders'].forEach(name => document.getElementById(`sm-${name}-view`).classList.toggle('hidden', name !== view));
+      document.getElementById('sm-flow-title').textContent = view === 'checkout' ? 'Secure Checkout' : view === 'confirm' ? 'Order Confirmed' : 'My Orders';
+    }
+    function submitSmOrder(event) {
+      event.preventDefault();
+      const items = smCartSnapshot();
+      if (!items.length) { showToast('Bag Empty', 'Add a garment before checking out.'); return; }
+      const form = document.getElementById('sm-checkout-form');
+      if (!form.reportValidity()) return;
+      const data = new FormData(form);
+      const subtotal = smOrderTotal(items);
+      const shipping = subtotal >= 4999 ? 0 : 199;
+      const orderId = `SM${Date.now().toString().slice(-8)}${Math.floor(10 + Math.random() * 90)}`;
+      const now = new Date();
+      const order = {
+        id: orderId, createdAt: now.toISOString(),
+        customer: { name: String(data.get('name') || '').trim(), phone: String(data.get('phone') || '').trim(), email: String(data.get('email') || '').trim(), address: String(data.get('address') || '').trim(), city: String(data.get('city') || '').trim(), region: String(data.get('region') || '').trim(), pincode: String(data.get('pincode') || '').trim(), landmark: String(data.get('landmark') || '').trim() },
+        payment: String(data.get('payment') || 'COD'), paymentStatus: data.get('payment') === 'COD' ? 'Pay on delivery (demo)' : 'Simulated — no payment charged',
+        items, subtotal, shipping, total: subtotal + shipping, status: 'Order placed', reviewSubmitted: false
+      };
+      const orders = smReadStore(SM_ORDERS_KEY);
+      orders.unshift(order);
+      if (!smWriteStore(SM_ORDERS_KEY, orders)) return;
+      smCurrentOrderId = order.id;
+      state.cart = [];
+      updateBadges();
+      renderCartDrawer();
+      renderSmConfirmation(order);
+      smShowView('confirm');
+      showToast('Order Confirmed', `Your demo order ${order.id} has been created.`);
+    }
+    function smDate(date) { try { return new Date(date).toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' }); } catch (_) { return date; } }
+    function renderSmConfirmation(order) {
+      document.getElementById('sm-confirm-order-code').textContent = `ORDER ID: ${order.id}`;
+      document.getElementById('sm-confirm-order-details').innerHTML = `
+        <div class="sm-summary-line"><span>Placed on</span><strong>${smDate(order.createdAt)}</strong></div>
+        <div class="sm-summary-line"><span>Deliver to</span><strong>${order.customer.name}</strong></div>
+        <div class="sm-summary-line"><span>Address</span><strong style="text-align:right;max-width:65%;">${smEscape(`${order.customer.address}, ${order.customer.city}, ${order.customer.region} ${order.customer.pincode}`)}</strong></div>
+        <div class="sm-summary-line"><span>Payment</span><strong>${smEscape(order.payment)}</strong></div>
+        <div class="sm-summary-line"><span>Payment status</span><strong>${smEscape(order.paymentStatus)}</strong></div>
+        <div class="sm-summary-line total"><span>Order total</span><span>${smCurrency(order.total)}</span></div>`;
+      renderSmTracking(order);
+    }
+    function smEscape(value) { return String(value ?? '').replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char])); }
+    function renderSmTracking(order) {
+      const steps = [
+        ['Order placed', 'Your order has been recorded in this demo.'],
+        ['Processing', 'The StyleMate team is preparing your order.'],
+        ['Packed', 'Items are marked as packed in the demo timeline.'],
+        ['Out for delivery', 'A simulated delivery update.'],
+        ['Delivered', 'A simulated delivery completion.']
+      ];
+      const activeIndex = order.status === 'Delivered' ? 4 : order.status === 'Out for delivery' ? 3 : order.status === 'Packed' ? 2 : order.status === 'Processing' ? 1 : 0;
+      document.getElementById('sm-track-list').innerHTML = steps.map((step, i) => `<li class="${i <= activeIndex ? 'done' : ''}"><div><strong>${step[0]}</strong><div>${step[1]}</div>${i === activeIndex ? '<small>Current status</small>' : ''}</div></li>`).join('');
+    }
+    function openOrdersScreen() {
+      const modal = document.getElementById('sm-flow-modal');
+      modal.classList.remove('hidden'); document.body.style.overflow = 'hidden';
+      const orders = smReadStore(SM_ORDERS_KEY);
+      const container = document.getElementById('sm-orders-list');
+      if (!orders.length) {
+        container.innerHTML = '<div class="sm-order-summary">No orders yet. Add a product to your bag and proceed to checkout to create a demo order.</div>';
+      } else {
+        container.innerHTML = orders.map(order => `<article class="sm-orders-card"><div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;"><div><h4>${smEscape(order.id)}</h4><div class="sm-note">${smEscape(smDate(order.createdAt))}</div></div><strong>${smCurrency(order.total)}</strong></div><p style="margin:8px 0;font-size:.86rem;">${order.items.map(item => `${smEscape(item.name)} × ${item.qty}`).join('<br>')}</p><div class="sm-top-actions"><span class="sm-order-code">${smEscape(order.status)}</span><button class="sm-btn secondary" type="button" onclick="viewSmOrder('${smEscape(order.id)}')">View tracking</button><button class="sm-btn secondary" type="button" onclick="reviewSmOrder('${smEscape(order.id)}')">Review</button></div></article>`).join('');
+      }
+      smShowView('orders');
+    }
+    function viewSmOrder(orderId) {
+      const order = smReadStore(SM_ORDERS_KEY).find(item => item.id === orderId);
+      if (!order) { showToast('Order not found', 'This demo order may have been cleared from browser storage.'); return; }
+      smCurrentOrderId = order.id;
+      renderSmConfirmation(order);
+      smShowView('confirm');
+    }
+    function reviewSmOrder(orderId) {
+      const order = smReadStore(SM_ORDERS_KEY).find(item => item.id === orderId);
+      if (!order) return;
+      smCurrentOrderId = order.id;
+      renderSmConfirmation(order);
+      smCurrentRating = 5;
+      document.getElementById('sm-rating-value').value = '5';
+      document.getElementById('sm-review-text').value = '';
+      setSmRating(5);
+      if (document.getElementById('sm-confirm-order-code')) document.getElementById('sm-confirm-order-code').textContent = `ORDER ID: ${order.id}`;
+      smShowView('confirm');
+      document.getElementById('sm-review-form').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+    function setSmRating(rating) {
+      smCurrentRating = Math.max(1, Math.min(5, Number(rating) || 5));
+      document.getElementById('sm-rating-value').value = String(smCurrentRating);
+      document.querySelectorAll('.sm-star').forEach(button => {
+        const selected = Number(button.dataset.rating) <= smCurrentRating;
+        button.classList.toggle('selected', selected);
+        button.setAttribute('aria-pressed', String(selected));
+      });
+    }
+    function submitSmReview(event) {
+      event.preventDefault();
+      if (!smCurrentOrderId) { showToast('Choose an order', 'Open My Orders and select an order to review.'); return; }
+      const reviewText = document.getElementById('sm-review-text').value.trim();
+      const reviews = smReadStore(SM_REVIEWS_KEY);
+      reviews.unshift({ orderId: smCurrentOrderId, rating: smCurrentRating, feedback: reviewText, createdAt: new Date().toISOString() });
+      if (!smWriteStore(SM_REVIEWS_KEY, reviews)) return;
+      const orders = smReadStore(SM_ORDERS_KEY);
+      const order = orders.find(item => item.id === smCurrentOrderId);
+      if (order) { order.reviewSubmitted = true; smWriteStore(SM_ORDERS_KEY, orders); }
+      showToast('Thank you for your feedback', `You rated StyleMate ${smCurrentRating}/5.`);
+      document.getElementById('sm-review-text').value = '';
+      openOrdersScreen();
+    }
+
+
+    // Initialize badges on load
+    updateBadges();
+  </script>
+
+
+  <!-- Added checkout, order confirmation, tracking, review and feedback flow -->
+  <div id="sm-flow-modal" class="sm-flow-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="sm-flow-title" onclick="if(event.target===this)closeSmFlow()">
+    <section class="sm-flow-panel">
+      <header class="sm-flow-head">
+        <div><div style="font-size:.68rem;letter-spacing:.18em;color:var(--champagne-light);font-weight:800;">STYLEMATE ATELIER</div><h2 id="sm-flow-title">Secure Checkout</h2></div>
+        <button type="button" class="sm-flow-close" onclick="closeSmFlow()" aria-label="Close checkout">×</button>
+      </header>
+      <div class="sm-flow-content">
+        <div id="sm-checkout-view">
+          <div class="sm-flow-steps"><div class="sm-flow-step active">1. DELIVERY</div><div class="sm-flow-step">2. PAYMENT</div><div class="sm-flow-step">3. CONFIRMATION</div></div>
+          <h3 class="sm-section-title">Delivery details</h3>
+          <form id="sm-checkout-form" onsubmit="submitSmOrder(event)">
+            <div class="sm-form-grid">
+              <div class="sm-field"><label for="sm-customer-name">Full name *</label><input id="sm-customer-name" name="name" autocomplete="name" required maxlength="80" placeholder="Your full name"></div>
+              <div class="sm-field"><label for="sm-customer-phone">Phone number *</label><input id="sm-customer-phone" name="phone" type="tel" autocomplete="tel" pattern="[0-9+() -]{8,18}" required placeholder="Contact number"></div>
+              <div class="sm-field full"><label for="sm-customer-email">Email address</label><input id="sm-customer-email" name="email" type="email" autocomplete="email" placeholder="you@example.com"></div>
+              <div class="sm-field full"><label for="sm-address">House / street address *</label><textarea id="sm-address" name="address" autocomplete="street-address" required maxlength="240" placeholder="House number, street, area"></textarea></div>
+              <div class="sm-field"><label for="sm-city">City *</label><input id="sm-city" name="city" autocomplete="address-level2" required maxlength="60"></div>
+              <div class="sm-field"><label for="sm-state">State *</label><input id="sm-state" name="region" autocomplete="address-level1" required maxlength="60"></div>
+              <div class="sm-field"><label for="sm-pincode">PIN code *</label><input id="sm-pincode" name="pincode" inputmode="numeric" autocomplete="postal-code" pattern="[0-9]{6}" required placeholder="6-digit PIN code"></div>
+              <div class="sm-field"><label for="sm-landmark">Landmark (optional)</label><input id="sm-landmark" name="landmark" maxlength="100" placeholder="Nearby landmark"></div>
+            </div>
+            <div class="sm-order-summary"><h3 style="font-family:var(--serif);font-size:1.35rem;margin-bottom:8px;">Payment method</h3>
+              <div class="sm-field"><label for="sm-payment-method">Choose how you want to pay *</label><select id="sm-payment-method" name="payment" required><option value="COD">Cash on Delivery</option><option value="UPI Demo">UPI (college demo simulation)</option><option value="Card Demo">Card (college demo simulation)</option></select></div>
+              <p class="sm-note">College project demo only: no money is charged, and no card number, CVV, UPI PIN or banking credentials are collected. UPI/Card selections simulate a payment step.</p>
+            </div>
+            <div id="sm-checkout-summary" class="sm-order-summary"></div>
+            <div class="sm-flow-actions"><button type="button" class="sm-btn secondary" onclick="closeSmFlow()">Continue shopping</button><button type="submit" class="sm-btn primary">Confirm order →</button></div>
+          </form>
+        </div>
+        <div id="sm-confirm-view" class="hidden">
+          <div class="sm-confirm-hero"><div class="sm-success-icon">✓</div><h3>Order confirmed!</h3><p style="color:var(--muted);">Thank you for choosing StyleMate. Your demo order has been saved on this browser.</p><div class="sm-order-code" id="sm-confirm-order-code"></div></div>
+          <div class="sm-order-summary" id="sm-confirm-order-details"></div>
+          <h3 class="sm-section-title">Track your order</h3>
+          <p class="sm-note">This is a simulated tracking timeline for your college project; no courier booking is created.</p>
+          <ol id="sm-track-list" class="sm-track-list"></ol>
+          <h3 class="sm-section-title">Reviews & feedback</h3>
+          <p class="sm-note">Share a rating and comments about your StyleMate shopping experience.</p>
+          <form id="sm-review-form" onsubmit="submitSmReview(event)">
+            <div class="sm-field"><label>Overall rating *</label><div class="sm-rating-row" role="radiogroup" aria-label="Rating from one to five stars"><button type="button" class="sm-star selected" data-rating="1" onclick="setSmRating(1)" aria-label="1 star">★</button><button type="button" class="sm-star selected" data-rating="2" onclick="setSmRating(2)" aria-label="2 stars">★</button><button type="button" class="sm-star selected" data-rating="3" onclick="setSmRating(3)" aria-label="3 stars">★</button><button type="button" class="sm-star selected" data-rating="4" onclick="setSmRating(4)" aria-label="4 stars">★</button><button type="button" class="sm-star selected" data-rating="5" onclick="setSmRating(5)" aria-label="5 stars">★</button></div><input type="hidden" id="sm-rating-value" value="5"></div>
+            <div class="sm-field" style="margin-top:12px;"><label for="sm-review-text">Review / suggestions</label><textarea id="sm-review-text" maxlength="1000" placeholder="Tell us what went well or what we can improve..."></textarea></div>
+            <div class="sm-flow-actions"><button type="button" class="sm-btn secondary" onclick="openOrdersScreen()">My orders</button><button type="submit" class="sm-btn primary">Submit feedback</button><button type="button" class="sm-btn secondary" onclick="closeSmFlow()">Back to store</button></div>
+          </form>
+        </div>
+        <div id="sm-orders-view" class="hidden"><h3 class="sm-section-title">My orders & tracking</h3><p class="sm-note">Orders are saved only in this browser for this college-project demo.</p><div id="sm-orders-list"></div><div class="sm-flow-actions"><button type="button" class="sm-btn secondary" onclick="closeSmFlow()">Back to store</button></div></div>
+      </div>
+    </section>
+  </div>
+
+</body>
+</html>
